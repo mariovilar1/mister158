@@ -57,8 +57,10 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   idénticos (209,95 €). Simulación completa en `mister158` con las RPC del panel (revertida, 0 filas residuales).
 
 ## Siguiente paso propuesto
-0. **Cargar J1–J15:** pendiente de la autorización de Mario para ejecutar `operar-jornadas.js --modo aplicar` con
-   `tests/fixtures/puntos-2026-27-j1-j15.tsv` (o, como alternativa, Panel → Importar).
+0. **J1–J15 cargadas (11/12/2026 19:21 UTC, autorización de Mario):** `operar-jornadas.js --modo aplicar` en
+   `mister158`. Verificado (lectura como anon): 180 puntuaciones, 61 penalizaciones y 209,95 € intactos, acumulados de
+   penalización iguales, Jaco J5 `0 SN`; auditoría: 180 filas de puntuaciones + 1 `operacion / claude-mcp` (id 637).
+   Siguiente: J16 en adelante con el procedimiento semanal. J23 pendiente (solo partidos adelantados).
 1. **Fase 5 (PR #7, fusionado; migración aplicada):** panel de administración (A18). Pendiente: Mario configura su
    TOTP y carga J1–J15 (`docs/ADMINISTRACION.md`).
 2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).
@@ -69,5 +71,5 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
 - **D8:** regla de reparto si falta un participante.
 
 ## Limitaciones conocidas
-- Sin puntuaciones J1–J15: no hay clasificación deportiva ni estadísticas de puntos hasta que se introduzcan.
+- Puntos J1–J15 extraídos de una grabación de Mister por ChatGPT: el histórico solo confirma el orden de la cola de cada jornada.
 - Plan Free: sin copias automáticas y pausa tras 7 días sin actividad (copia diaria prevista en la fase 7).
