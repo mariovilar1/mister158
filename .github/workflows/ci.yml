@@ -29,3 +29,30 @@ jobs:
         run: npm run check
       - name: Pruebas del motor de reglas
         run: npm run test:cobertura
+
+  base-de-datos:
+    name: Migraciones, RLS y pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_CLI: supabase@3.6.0
+      SUPABASE_TELEMETRY_DISABLED: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Prueba de compatibilidad al día con el motor
+        run: node scripts/generar-prueba-compatibilidad.js --comprobar
+      - name: Arrancar Postgres de Supabase y aplicar migraciones
+        run: npx --yes "$SUPABASE_CLI" db start
+      - name: Lint de funciones SQL
+        run: npx --yes "$SUPABASE_CLI" db lint --level warning --fail-on error
+      - name: Pruebas pgTAP (seguridad, integridad y compatibilidad)
+        run: npx --yes "$SUPABASE_CLI" test db
+      - name: Parar Supabase
+        if: always()
+        run: npx --yes "$SUPABASE_CLI" stop --no-backup

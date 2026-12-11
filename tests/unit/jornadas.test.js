@@ -59,3 +59,16 @@ test('una jornada pendiente no suma penalizaciones', () => {
   assert.equal(eco.totales.penalizadoCent, 20995);
   assert.throws(() => jornadaPendiente('t', 0), RangeError);
 });
+
+test('D8: con un participante desactivado no se publican jornadas y el histórico sigue intacto', async () => {
+  const { ParticipanteDesactivadoError } = await import('../../app/js/dominio/index.js');
+  const { temporada, plantilla, jornadas } = jornadasHistoricas();
+  const antes = structuredClone(jornadas);
+  assert.throws(
+    () => publicarJornada(jornadaPendiente(temporada.id, 16), puntos12(), plantilla, undefined, { desactivados: ['jaco'] }),
+    ParticipanteDesactivadoError,
+  );
+  assert.deepEqual(jornadas, antes);
+  // La economía y las consultas siguen funcionando.
+  assert.equal(resumenEconomico({ temporada, plantilla, jornadas }).totales.penalizadoCent, 20995);
+});

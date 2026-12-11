@@ -1,0 +1,73 @@
+/**
+ * Traducción entre el motor de reglas (app/js/dominio/) y el esquema de Supabase.
+ * Funciones puras, sin red: el cliente de Supabase (fase 4/5) solo transporta estos objetos.
+ * @module datos/mapeo
+ */
+import { puntosACentesimas, centesimasAPuntos } from '../dominio/puntos.js';
+
+/** Parámetros de public.publicar_jornada a partir de una jornada calculada por el motor. */
+export function argumentosPublicarJornada(jornada, detallePenalizaciones = jornada.penalizaciones) {
+  if (jornada.origen !== 'calculado') throw new Error('Solo se publican jornadas calculadas');
+  return {
+    p_temporada: jornada.temporadaId,
+    p_numero: jornada.numero,
+    p_puntuaciones: jornada.puntuaciones.map((p) => ({
+      participante_id: p.participanteId,
+      // Texto decimal exacto: evita que JSON/float altere el valor en tránsito.
+      puntos: (puntosACentesimas(p.puntos) / 100).toFixed(2),
+    })),
+    p_penalizaciones: detallePenalizaciones.map((p) => ({
+      participante_id: p.participanteId,
+      importe_cent: p.importeCent,
+      ...(p.posicionDesde ? { posicion_desde: p.posicionDesde, posicion_hasta: p.posicionHasta } : {}),
+    })),
+    p_regla_id: jornada.reglaId,
+  };
+}
+
+/** Parámetros de public.importar_jornada_historica. */
+export function argumentosImportarHistorica(jornada) {
+  if (jornada.origen !== 'historico') throw new Error('Solo se importan jornadas históricas');
+  return {
+    p_temporada: jornada.temporadaId,
+    p_numero: jornada.numero,
+    p_penalizaciones: jornada.penalizaciones.map((p) => ({ participante_id: p.participanteId, importe_cent: p.importeCent })),
+  };
+}
+
+/**
+ * Reconstruye las jornadas del motor a partir de filas de Supabase.
+ * @param {{ temporada_id: string, numero: number, estado: string, origen: string|null, regla_id: string|null }[]} filasJornadas
+ * @param {{ temporada_id: string, jornada: number, participante_id: string, puntos: number|string }[]} filasPuntuaciones
+ * @param {{ temporada_id: string, jornada: number, participante_id: string, importe_cent: number }[]} filasPenalizaciones
+ */
+export function jornadasDesdeFilas(filasJornadas, filasPuntuaciones, filasPenalizaciones) {
+  const clave = (t, n) => `${t}#${n}`;
+  const puntos = new Map();
+  for (const f of filasPuntuaciones) {
+    const k = clave(f.temporada_id, f.jornada);
+    if (!puntos.has(k)) puntos.set(k, []);
+    // PostgREST devuelve numeric como número o texto: se normaliza sin pasar por aritmética float.
+    puntos.get(k).push({ participanteId: f.participante_id, puntos: centesimasAPuntos(puntosACentesimas(f.puntos)) });
+  }
+  const pen = new Map();
+  for (const f of filasPenalizaciones) {
+    const k = clave(f.temporada_id, f.jornada);
+    if (!pen.has(k)) pen.set(k, []);
+    pen.get(k).push({ participanteId: f.participante_id, importeCent: Number(f.importe_cent) });
+  }
+  return filasJornadas
+    .map((j) => {
+      const k = clave(j.temporada_id, j.numero);
+      return {
+        temporadaId: j.temporada_id,
+        numero: j.numero,
+        estado: j.estado,
+        origen: j.origen,
+        puntuaciones: puntos.get(k) ?? null,
+        penalizaciones: pen.get(k) ?? [],
+        reglaId: j.regla_id,
+      };
+    })
+    .sort((a, b) => a.numero - b.numero);
+}
