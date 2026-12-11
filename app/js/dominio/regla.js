@@ -35,3 +35,18 @@ export function validarRegla(regla) {
   if (!Number.isSafeInteger(m) || m < 1) throw new RangeError('multiploCent debe ser un entero >= 1');
   return regla;
 }
+
+/**
+ * Regla de una temporada a partir de la base de datos (tramos_penalizacion y temporadas).
+ * @param {string} id temporadas.regla_id
+ * @param {{ posicion_desde_cola: number, importe_cent: number }[]} tramos
+ * @param {number} multiploCent temporadas.redondeo_multiplo_cent
+ * @returns {Regla}
+ */
+export function reglaDesdeTramos(id, tramos, multiploCent) {
+  const orden = [...tramos].sort((a, b) => a.posicion_desde_cola - b.posicion_desde_cola);
+  orden.forEach((t, i) => {
+    if (t.posicion_desde_cola !== i + 1) throw new RangeError('Los tramos deben ser consecutivos desde el último (1, 2, 3…)');
+  });
+  return validarRegla({ id, tramosCent: orden.map((t) => Number(t.importe_cent)), redondeo: { modo: 'abajo', multiploCent: Number(multiploCent) } });
+}

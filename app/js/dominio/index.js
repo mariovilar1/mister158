@@ -10,3 +10,4 @@ export * from './temporada.js';
 export * from './economia.js';
 export * from './prevision.js';
 export * from './estadisticas.js';
+export * from './importacion.js';

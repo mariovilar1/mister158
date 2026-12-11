@@ -12,7 +12,6 @@ import { vistaClasificacion } from './ui/vistas/clasificacion.js';
 import { vistaJornadas, vistaJornada } from './ui/vistas/jornadas.js';
 import { vistaEstadisticas } from './ui/vistas/estadisticas.js';
 import { vistaParticipante } from './ui/vistas/participante.js';
-import { vistaAdmin } from './ui/vistas/admin.js';
 
 export const SECCIONES = [
   { id: 'inicio', texto: 'Inicio', icono: 'house', vista: vistaInicio },
@@ -57,13 +56,42 @@ function ruta() {
   if (jornada) return { seccion: 'jornadas', render: (m) => vistaJornada(m, Number(jornada[1])) };
   const part = /^participante-([a-z0-9-]{1,30})$/.exec(hash);
   if (part) return { seccion: 'clasificacion', render: (m) => vistaParticipante(m, part[1]) };
-  if (hash === 'admin') return { seccion: null, render: vistaAdmin };
+  const admin = /^admin(?:-([a-z0-9-]{1,20}))?$/.exec(hash);
+  if (admin) return { seccion: null, render: () => vistaAdmin(admin[1]) };
   if (hash === 'clasificacion-economica') return { seccion: 'clasificacion', render: (m) => vistaClasificacion(m, 1) };
   const sec = SECCIONES.find((x) => x.id === hash) ?? SECCIONES[0];
   return { seccion: sec.id, render: sec.vista };
 }
 
-function pintar(m, enfocar = true) {
+let modelo = null;
+let contextoAdmin = null;
+let recarga = null; // recarga de datos públicos en curso tras una escritura del panel
+
+async function cargarModelo() {
+  const datos = CONFIG.fuente === 'local' ? await cargarDesdeFixture(CONFIG.datosLocales) : await cargarDesdeSupabase(CONFIG.supabase);
+  modelo = construirModelo(datos);
+  return modelo;
+}
+
+/** Panel de administración: se carga solo al entrar en #admin (el público nunca descarga su código). */
+function vistaAdmin(sub) {
+  const destino = h('section', { class: 'vista' }, h('h1', { class: 'solo-lectores' }, 'Administración'),
+    h('div', { class: 'cargando', role: 'status' }, h('span', { class: 'cargando-barra' }), 'Cargando…'));
+  (async () => {
+    const [{ pintarAdmin }, { crearContexto }] = await Promise.all([import('./admin/panel.js'), import('./admin/contexto.js')]);
+    contextoAdmin ??= crearContexto(CONFIG.supabase, {
+      // Tras cada escritura, la web pública vuelve a leer los datos (clasificaciones y estadísticas al día).
+      alCambiar: () => { recarga = cargarModelo().catch((e) => console.error(e)); },
+    });
+    await pintarAdmin(destino, contextoAdmin, sub);
+  })().catch((e) => {
+    console.error(e);
+    destino.replaceChildren(h('div', { class: 'aviso aviso-error' }, icono('circle-alert'), 'No se ha podido abrir el panel.'));
+  });
+  return destino;
+}
+
+function pintar(m = modelo, enfocar = true) {
   const { seccion, render } = ruta();
   for (const a of document.querySelectorAll('[data-nav]')) {
     if (a.dataset.nav === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -90,11 +118,13 @@ async function iniciar() {
   try {
     await cargarIconos();
     aplicarTema(leerTema());
-    const datos = CONFIG.fuente === 'local' ? await cargarDesdeFixture(CONFIG.datosLocales) : await cargarDesdeSupabase(CONFIG.supabase);
-    const m = construirModelo(datos);
+    await cargarModelo();
     document.body.classList.add('listo');
-    pintar(m, false);
-    window.addEventListener('hashchange', () => pintar(m));
+    pintar(modelo, false);
+    window.addEventListener('hashchange', async () => {
+      if (recarga) { await recarga; recarga = null; }
+      pintar(modelo);
+    });
   } catch (e) {
     console.error(e);
     main.replaceChildren(h('section', { class: 'vista' }, h('div', { class: 'aviso aviso-error' }, 'No se han podido cargar los datos de la liga. Vuelve a intentarlo en unos minutos.')));

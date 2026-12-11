@@ -8,7 +8,8 @@ export const ICONOS = [
   'house', 'trophy', 'calendar-days', 'chart-column', 'wallet', 'book-open', 'sun', 'moon', 'lock', 'chevron-right',
   'chevron-left', 'arrow-up', 'arrow-down', 'users', 'flame', 'target', 'scale', 'info', 'clock', 'shield-check',
   'hourglass', 'medal', 'trending-up', 'crown', 'utensils', 'receipt', 'equal', 'arrow-left-right', 'circle-check',
-  'circle-alert', 'minus', 'download', 'user-cog', 'list-ordered', 'zap',
+  'circle-alert', 'minus', 'download', 'user-cog', 'list-ordered', 'zap', 'log-out', 'clipboard-paste', 'pencil',
+  'key-round', 'user-x', 'user-check', 'history', 'plus', 'trash-2', 'smartphone', 'check',
 ];
 
 const base = process.argv[2];
