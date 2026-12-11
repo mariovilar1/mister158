@@ -207,7 +207,7 @@ correcciones, y autoriza el desarrollo definitivo de la fase 4:
   la pantalla de código o de alta si la sesión es `aal1`.
 - **Escrituras verificadas:** un `UPDATE`/`DELETE` que RLS filtra devuelve 0 filas sin error; el panel lo trata como
   fallo (`return=representation`), nunca como guardado.
-- **Funciones nuevas** (migración `20261211143000_panel_administracion`): `es_administrador()`, `leer_auditoria()`
+- **Funciones nuevas** (migración `20261211144737_panel_administracion`): `es_administrador()`, `leer_auditoria()`
   (lee `private.auditoria` a través de una función `SECURITY DEFINER` en `private` que exige admin con MFA; en
   `public` sigue sin haber ninguna `SECURITY DEFINER`) y `crear_temporada()` (atómica, solo con la anterior cerrada).
 - **Importación masiva:** pegar desde Excel o CSV (`dominio/importacion.js`). Celda vacía = dato que falta; una

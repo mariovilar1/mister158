@@ -33,17 +33,17 @@
   - Auditoría: 128 filas de la carga (rol `postgres`). 0 tablas sin RLS; 32 políticas en `public`.
 
 ## Estado actual de la base de datos
-Remoto con la temporada 2026/27 cargada (J1–J15 sin puntos). Mario aún no tiene factor TOTP, así que no puede
-escribir desde la API hasta el panel de administración.
+Remoto con la temporada 2026/27 cargada (J1–J15 sin puntos) y las tres migraciones aplicadas (la del panel,
+`20261211144737_panel_administracion`, el 11/12/2026 con autorización de Mario, verificada: datos intactos, MFA
+obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en `#admin`.
 
 - **Fase 4 (PR #6, fusionado; Pages activado por Mario el 11/12/2026):** diseño aprobado por Mario con correcciones (D10). Web pública definitiva en
   `app/` leyendo Supabase (A16), pruebas Playwright y lectura real en la CI, despliegue en Pages preparado (A17).
   Cobertura de las 33 funcionalidades en `docs/PROTOTIPO.md`.
 
 ## Siguiente paso propuesto
-1. **Fase 5 (PR #7):** panel de administración (A18). Tras fusionar: aplicar la migración
-   `20261211143000_panel_administracion` en remoto (con autorización de Mario), configurar su TOTP y cargar J1–J15
-   (`docs/ADMINISTRACION.md`).
+1. **Fase 5 (PR #7, fusionado; migración aplicada):** panel de administración (A18). Pendiente: Mario configura su
+   TOTP y carga J1–J15 (`docs/ADMINISTRACION.md`).
 2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).
 3. **Fase 6:** cierre de temporada y pagos en la práctica; **fase 7:** operación (copias).
 
