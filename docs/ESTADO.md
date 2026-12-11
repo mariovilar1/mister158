@@ -56,9 +56,13 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   motor y con un cálculo independiente: 0 discrepancias con las 61 penalizaciones; acumulados de penalización
   idénticos (209,95 €). Simulación completa en `mister158` con las RPC del panel (revertida, 0 filas residuales).
 
-- **Jornadas parciales (D13), 11/12/2026:** aprobadas por Mario. Migración `20261211200000_jornadas_parciales`
-  preparada y probada (pgTAP 07, Playwright, integración); **pendiente de autorización para aplicarla en remoto**.
-  Después: J23 parcial con la captura de Mario (simulación, vista previa y aprobación).
+- **Jornadas parciales (D13), 11/12/2026:** aprobadas por Mario (PR #10). Migración
+  `20261211194421_jornadas_parciales` **aplicada en `mister158`** con su autorización; datos intactos (180 puntos,
+  61 penalizaciones, 209,95 €), 0 tablas sin RLS, 32 políticas, 0 `SECURITY DEFINER` en `public`.
+  **J23 cargada como parcial** (captura de Mario; simulación idéntica a la vista previa; auditoría operación 665):
+  192 puntos, bote sin cambios. La general (J1–J15 + J23 parcial) coincide punto por punto con la de Mister.
+- **Despliegue de Pages:** el disparo automático tras la CI de `main` falló dos veces seguidas con «No artifacts
+  named github-pages» (A17); el lanzamiento manual funciona. Pendiente investigar la causa.
 
 ## Siguiente paso propuesto
 0. **J1–J15 cargadas (11/12/2026 19:21 UTC, autorización de Mario):** `operar-jornadas.js --modo aplicar` en
