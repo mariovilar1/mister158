@@ -46,7 +46,7 @@ function cambiarTema() {
 }
 
 async function cargarIconos() {
-  const resp = await fetch(new URL('../iconos/iconos.svg', import.meta.url), { credentials: 'omit' });
+  const resp = await fetch(new URL('../iconos/iconos.svg', import.meta.url), { credentials: 'same-origin' });
   const doc = new DOMParser().parseFromString(await resp.text(), 'image/svg+xml');
   const sprite = document.importNode(doc.documentElement, true);
   sprite.setAttribute('aria-hidden', 'true');
@@ -65,7 +65,7 @@ function ruta() {
   return { seccion: sec.id, render: sec.vista };
 }
 
-function pintar(m) {
+function pintar(m, enfocar = true) {
   const { seccion, render } = ruta();
   for (const a of document.querySelectorAll('[data-nav]')) {
     if (a.dataset.nav === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -79,7 +79,7 @@ function pintar(m) {
     vista = h('section', { class: 'vista' }, h('div', { class: 'aviso aviso-error' }, icono('circle-alert'), 'No se ha podido mostrar esta sección.'));
   }
   main.replaceChildren(vista);
-  main.focus({ preventScroll: true });
+  if (enfocar) main.focus({ preventScroll: true }); // al navegar, el lector de pantalla empieza por el contenido
   window.scrollTo({ top: 0 });
   const titulo = vista.querySelector('h1')?.textContent;
   document.title = titulo && titulo !== 'MISTER 158' ? `${titulo} · MISTER 158` : 'MISTER 158';
@@ -95,7 +95,7 @@ async function iniciar() {
     if (CONFIG.fuente !== 'local') throw new Error('Fuente de datos no disponible en el prototipo');
     const m = construirModelo(await cargarDesdeFixture(CONFIG.datosLocales));
     document.body.classList.add('listo');
-    pintar(m);
+    pintar(m, false);
     window.addEventListener('hashchange', () => pintar(m));
   } catch (e) {
     console.error(e);

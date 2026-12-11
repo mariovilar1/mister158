@@ -7,7 +7,7 @@ import { eurosACentimos, importarJornadaHistorica, jornadaPendiente } from '../d
 import { inicialesDe } from './mapeo.js';
 
 export async function cargarDesdeFixture(url) {
-  const resp = await fetch(url, { credentials: 'omit' });
+  const resp = await fetch(url, { credentials: 'same-origin' });
   if (!resp.ok) throw new Error(`No se pudieron cargar los datos (${resp.status})`);
   const fx = await resp.json();
   const plantilla = fx.participantes.map((p) => p.id);
