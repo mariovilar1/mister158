@@ -4,6 +4,24 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (fase 4, versión definitiva)
+- Lectura de Supabase por REST con la clave publicable (`app/js/datos/fuente-supabase.js`) y su host en la CSP.
+- Pruebas Playwright (`tests/e2e/`) en la CI y comprobación de lectura real de Supabase (`scripts/comprobar-supabase.js`).
+- Despliegue en GitHub Pages (`.github/workflows/pages.yml`) y servidor estático de pruebas.
+- Clasificación por puntos, puntos por jornada y ganador de cada jornada, listos para cuando haya puntos.
+
+### Cambiado (fase 4, D10)
+- Bote dentro del marcador de Inicio; sin bote máximo, previsiones, «Sin cobrar» ni gráfico de evolución del bote.
+- Estados vacíos compactos sin esqueletos; casillas de jornada sin importes; penalizaciones en coral con leyenda.
+
+### Añadido (fase 4, prototipo)
+- Web pública en `app/`: Inicio, Clasificación, Jornadas, Estadísticas, fichas de participante y acceso discreto a la
+  administración. Modo oscuro por defecto y claro; móvil primero; CSP estricta.
+- `app/js/dominio/estadisticas.js`: evolución de penalizaciones y del bote, rachas, extremos y posiciones económicas.
+- Fuentes Barlow (OFL) e iconos Lucide (ISC) alojados en el repositorio; `scripts/generar-iconos.js`.
+- `docs/PROTOTIPO.md` con la cobertura de las 33 funcionalidades.
+- D9: navegación Inicio, Clasificación, Jornadas y Estadísticas; sin apartados Economía ni Reglamento; textos internos eliminados.
+
 ### Añadido (fase 3)
 - Migración de datos `20261211131144_datos_temporada_2026_27`: temporada 2026/27 (38 jornadas), 12 participantes,
   tramos 5/4/3/2 € y penalizaciones históricas J1–J15 (209,95 €), sin puntuaciones ni pagos.

@@ -5,6 +5,7 @@
 // Uso: node scripts/generar-carga-temporada.js [--comprobar]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { eurosACentimos, importarJornadaHistorica, REGLA_2026_27 } from '../app/js/dominio/index.js';
+import { inicialesDe as iniciales } from '../app/js/datos/mapeo.js';
 
 const MIGRACION = new URL('../supabase/migrations/20261211131144_datos_temporada_2026_27.sql', import.meta.url);
 const PRUEBA = new URL('../supabase/tests/database/04_datos_reales.test.sql', import.meta.url);
@@ -31,8 +32,7 @@ const acumulado = new Map(plantilla.map((id) => [id, 0]));
 for (const f of filas) acumulado.set(f.participanteId, acumulado.get(f.participanteId) + f.importeCent);
 const totalJornada = (n) => filas.filter((f) => f.jornada === n).reduce((s, f) => s + f.importeCent, 0);
 
-// Iniciales: 3 primeras letras del nombre en mayúsculas (dato de presentación, no de negocio). Deben ser únicas.
-const iniciales = (nombre) => nombre.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+// Iniciales (dato de presentación, no de negocio; ver inicialesDe). Deben ser únicas.
 if (new Set(fx.participantes.map((p) => iniciales(p.nombre))).size !== plantilla.length) throw new Error('Iniciales repetidas');
 
 const ultimaHistorica = numeros.at(-1);

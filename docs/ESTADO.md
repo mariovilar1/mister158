@@ -36,9 +36,13 @@
 Remoto con la temporada 2026/27 cargada (J1–J15 sin puntos). Mario aún no tiene factor TOTP, así que no puede
 escribir desde la API hasta el panel de administración.
 
+- **Fase 4 (PR #6, pendiente de revisión):** diseño aprobado por Mario con correcciones (D10). Web pública definitiva en
+  `app/` leyendo Supabase (A16), pruebas Playwright y lectura real en la CI, despliegue en Pages preparado (A17).
+  Cobertura de las 33 funcionalidades en `docs/PROTOTIPO.md`.
+
 ## Siguiente paso propuesto
-1. **Fase 4:** web pública de solo lectura y diseño visual (GitHub Pages + Playwright). Primero un prototipo visual
-   con los datos reales para aprobar el diseño; después la implementación.
+1. **Fase 4:** revisar y fusionar el PR #6. Antes del primer despliegue, Mario activa *Settings → Pages → Build and
+   deployment → Source: GitHub Actions*. Después, borrar la vista previa temporal del prototipo (con su confirmación).
 2. **Fase 5:** panel de administración con alta de TOTP, verificación y recuperación de acceso.
 
 ## Decisiones pendientes
