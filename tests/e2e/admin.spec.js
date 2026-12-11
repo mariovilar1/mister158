@@ -75,6 +75,7 @@ test('publicar J16: vista previa, publicación con MFA y clasificación pública
   await expect(publicar).toBeDisabled();
   await rellenar(page, PUNTOS);
   await expect(page.locator('.editor-resumen')).toContainText('14,00 €');
+  await expect(page.locator('main')).not.toContainText('null');
   await expect(page.locator('.ef-pen.con-pen')).toHaveCount(4);
   await expect(page.locator('.editor-fila').first().locator('.ef-pos')).toHaveText(/\d+\.º/);
   await publicar.click();

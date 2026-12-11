@@ -69,7 +69,7 @@ export function vistaImportar(ctx) {
       }, { ok: `${validos.length} ${validos.length === 1 ? 'jornada guardada' : 'jornadas guardadas'}.` });
     });
 
-    vista.replaceChildren(
+    vista.replaceChildren(...[
       errores.length ? aviso('error', h('p', null, h('b', null, 'Revisa estos datos:')), h('ul', null, errores.map((e) => h('li', null, e)))) : null,
       plan.length ? h('div', { class: 'scroll' }, h('table', { class: 'tabla' },
         h('thead', null, h('tr', null, ['Jornada', 'Acción', 'Penalizaciones', 'Avisos'].map((t) => h('th', { scope: 'col' }, t)))),
@@ -81,7 +81,7 @@ export function vistaImportar(ctx) {
             ? h('span', { class: 'discrepa' }, `No cuadra con el histórico (${p.discrepancias.map((d) => `${m.nombre(d.participanteId)} ${euros(d.esperadoCent)} → ${euros(d.calculadoCent)}`).join('; ')}). Se conserva el histórico.`)
             : p.sobrescribe ? 'Sustituye los resultados guardados' : '')))))))
         : null,
-      plan.length ? guardar : null);
+      plan.length ? guardar : null].filter(Boolean));
   });
 
   return h('div', { class: 'col-gap' },

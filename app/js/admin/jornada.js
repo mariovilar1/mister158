@@ -105,13 +105,13 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
       }
     }
     const total = calculo.jornada.penalizaciones.reduce((a, p) => a + p.importeCent, 0);
-    resumen.replaceChildren(
+    resumen.replaceChildren(...[
       h('p', null, 'Penalizaciones: ', h('b', null, euros(total))),
       calculo.tipo === 'historica' && calculo.discrepancias.length
         ? aviso('info', h('p', null, h('b', null, 'El histórico no cuadra con estos puntos. '), 'Se guardan los puntos y se conservan las penalizaciones originales:'),
           h('ul', { class: 'discrepancias' }, calculo.discrepancias.map((d) => h('li', null,
             `${m.nombre(d.participanteId)}: histórico ${euros(d.esperadoCent)} · con la regla ${euros(d.calculadoCent)}`))))
-        : null);
+        : null].filter(Boolean));
     boton.disabled = cerrada;
   };
 
