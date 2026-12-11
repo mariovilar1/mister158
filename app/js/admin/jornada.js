@@ -39,6 +39,7 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
   const historica = j.origen === ORIGEN.HISTORICO;
   const cerrada = m.temporada.estado === 'cerrada';
   const previos = new Map((j.puntuaciones ?? []).map((p) => [p.participanteId, p.puntos]));
+  const previosSaldo = new Set((j.puntuaciones ?? []).filter((p) => p.saldoNegativo === true).map((p) => p.participanteId));
   const orden = [...m.participantes].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const salida = h('div', { 'aria-live': 'polite' }, ctx.mensaje ? aviso('ok', ctx.mensaje) : null);
   ctx.mensaje = null;
@@ -52,8 +53,11 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
     });
     const pos = h('span', { class: 'ef-pos' });
     const pen = h('span', { class: 'ef-pen' });
-    filas.set(p.id, { entrada, pos, pen });
-    return h('li', { class: 'editor-fila' }, pos, h('span', { class: 'ef-persona' }, avatar(p, 's'), h('span', null, p.nombre)), entrada, pen);
+    // D11: estado de Mister «Saldo negativo, no puntúa». Los puntos se escriben igualmente (los efectivos de Mister).
+    const saldo = h('input', { type: 'checkbox', name: `saldo-${p.id}`, checked: previosSaldo.has(p.id), 'aria-label': `${p.nombre}: saldo negativo, no puntúa` });
+    filas.set(p.id, { entrada, pos, pen, saldo });
+    return h('li', { class: 'editor-fila' }, pos, h('span', { class: 'ef-persona' }, avatar(p, 's'), h('span', null, p.nombre)), entrada,
+      h('label', { class: 'ef-sn', title: 'Saldo negativo: no puntúa (queda último a efectos de penalizaciones)' }, saldo, 'SN'), pen);
   }));
 
   const resumen = h('div', { class: 'editor-resumen', 'aria-live': 'polite' });
@@ -71,7 +75,7 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
       f.pen.textContent = '';
       f.pen.className = 'ef-pen';
       if (v === '') { completas = false; continue; }
-      try { puntosACentesimas(v); puntuaciones.push({ participanteId: id, puntos: v }); } catch { f.entrada.setAttribute('aria-invalid', 'true'); completas = false; }
+      try { puntosACentesimas(v); puntuaciones.push({ participanteId: id, puntos: v, ...(f.saldo.checked ? { saldoNegativo: true } : {}) }); } catch { f.entrada.setAttribute('aria-invalid', 'true'); completas = false; }
     }
     if (!completas) {
       resumen.replaceChildren(h('p', { class: 'tenue' }, `${puntuaciones.length} de ${filas.size} con puntos`));

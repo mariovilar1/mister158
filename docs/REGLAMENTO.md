@@ -50,6 +50,10 @@ Si el cálculo con los puntos no coincide, manda el histórico y la aplicación 
 
 - Los puntos de cada jornada son los de Mister Fantasy. Se admiten decimales exactos (hasta 2) y valores negativos.
 - Hay empate en una jornada cuando dos o más participantes tienen exactamente los mismos puntos.
+- **Saldo negativo (D11, aprobada el 11/12/2026):** si Mister indica que un participante no puntúa por saldo negativo,
+  ocupa la última posición a efectos de penalizaciones, sea cual sea su puntuación. Si son varios, empatan entre sí en
+  las últimas posiciones (1 → 5 €; 2 → 4,50 €; 3 → 4 €; 4 → 3,50 €; 5 → 2,80 € cada uno). Los demás se ordenan por
+  puntos. Para la clasificación general cuentan los puntos efectivos de Mister. No es lo mismo que obtener 0 puntos.
 
 ## 7. Participantes
 

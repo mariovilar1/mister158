@@ -12,7 +12,7 @@ export const CONSULTAS = Object.freeze({
   temporada: 'temporadas?select=id,nombre,jornadas_total,estado,campeon_id,regla_id,redondeo_multiplo_cent&order=id.desc&limit=1',
   plantilla: (t) => `temporada_participantes?select=participante_id,alias,activo,participantes(nombre,iniciales)&temporada_id=eq.${t}`,
   jornadas: (t) => `jornadas?select=temporada_id,numero,estado,origen,regla_id&temporada_id=eq.${t}&order=numero`,
-  puntuaciones: (t) => `puntuaciones?select=temporada_id,jornada,participante_id,puntos&temporada_id=eq.${t}`,
+  puntuaciones: (t) => `puntuaciones?select=temporada_id,jornada,participante_id,puntos,saldo_negativo&temporada_id=eq.${t}`,
   penalizaciones: (t) => `penalizaciones?select=temporada_id,jornada,participante_id,importe_cent&temporada_id=eq.${t}`,
   pagos: (t) => `pagos?select=temporada_id,participante_id,importe_cent&temporada_id=eq.${t}`,
   // Solo el panel de administración:

@@ -15,6 +15,7 @@ export function argumentosPublicarJornada(jornada, detallePenalizaciones = jorna
       participante_id: p.participanteId,
       // Texto decimal exacto: evita que JSON/float altere el valor en tránsito.
       puntos: puntosATexto(p.puntos),
+      saldo_negativo: p.saldoNegativo === true, // D11
     })),
     p_penalizaciones: detallePenalizaciones.map((p) => ({
       participante_id: p.participanteId,
@@ -38,7 +39,7 @@ export function argumentosImportarHistorica(jornada) {
 /**
  * Reconstruye las jornadas del motor a partir de filas de Supabase.
  * @param {{ temporada_id: string, numero: number, estado: string, origen: string|null, regla_id: string|null }[]} filasJornadas
- * @param {{ temporada_id: string, jornada: number, participante_id: string, puntos: number|string }[]} filasPuntuaciones
+ * @param {{ temporada_id: string, jornada: number, participante_id: string, puntos: number|string, saldo_negativo?: boolean }[]} filasPuntuaciones
  * @param {{ temporada_id: string, jornada: number, participante_id: string, importe_cent: number }[]} filasPenalizaciones
  */
 export function jornadasDesdeFilas(filasJornadas, filasPuntuaciones, filasPenalizaciones) {
@@ -48,7 +49,9 @@ export function jornadasDesdeFilas(filasJornadas, filasPuntuaciones, filasPenali
     const k = clave(f.temporada_id, f.jornada);
     if (!puntos.has(k)) puntos.set(k, []);
     // PostgREST devuelve numeric como número o texto: se normaliza sin pasar por aritmética float.
-    puntos.get(k).push({ participanteId: f.participante_id, puntos: centesimasAPuntos(puntosACentesimas(f.puntos)) });
+    const p = { participanteId: f.participante_id, puntos: centesimasAPuntos(puntosACentesimas(f.puntos)) };
+    if (f.saldo_negativo === true) p.saldoNegativo = true; // D11
+    puntos.get(k).push(p);
   }
   const pen = new Map();
   for (const f of filasPenalizaciones) {
@@ -93,6 +96,8 @@ export function argumentosPuntosHistoricos(jornada) {
   return {
     p_temporada: jornada.temporadaId,
     p_numero: jornada.numero,
-    p_puntuaciones: jornada.puntuaciones.map((p) => ({ participante_id: p.participanteId, puntos: puntosATexto(p.puntos) })),
+    p_puntuaciones: jornada.puntuaciones.map((p) => ({
+      participante_id: p.participanteId, puntos: puntosATexto(p.puntos), saldo_negativo: p.saldoNegativo === true,
+    })),
   };
 }

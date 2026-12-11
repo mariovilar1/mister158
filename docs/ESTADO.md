@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 11/12/2026.
+Última actualización: 11/12/2026 (saldo negativo, D11).
 
 ## Hecho
 - **Fases 0 y 1:** repositorio, documentación, CI y motor de reglas (PR #1).
@@ -41,7 +41,14 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   `app/` leyendo Supabase (A16), pruebas Playwright y lectura real en la CI, despliegue en Pages preparado (A17).
   Cobertura de las 33 funcionalidades en `docs/PROTOTIPO.md`.
 
+- **Saldo negativo (D11) y sin sincronización (D12), 11/12/2026:** regla D11 en el motor, el editor, la importación
+  (`-4 SN`), la exportación y la web pública; migración `20261211190000_saldo_negativo` con pgTAP 06, **pendiente de
+  aplicar en remoto** (requiere autorización de Mario y debe aplicarse antes de fusionar el PR). La sincronización
+  automática con Mister se descarta (D12).
+
 ## Siguiente paso propuesto
+0. **D11 en producción:** con autorización de Mario, aplicar `20261211190000_saldo_negativo` en `mister158`,
+   verificar y después fusionar el PR. Luego Mario carga J1–J15 con la importación (marca `SN` si procede).
 1. **Fase 5 (PR #7, fusionado; migración aplicada):** panel de administración (A18). Pendiente: Mario configura su
    TOTP y carga J1–J15 (`docs/ADMINISTRACION.md`).
 2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).

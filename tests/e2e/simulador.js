@@ -127,7 +127,7 @@ export class Simulador {
     if (j.origen === 'historico') throw new Error('histórica');
     Object.assign(j, { estado: 'publicada', origen: 'calculado', regla_id: 'v1' });
     this.filas.puntuaciones = this.filas.puntuaciones.filter((x) => x.jornada !== n)
-      .concat(pts.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, puntos: p.puntos })));
+      .concat(pts.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, puntos: p.puntos, saldo_negativo: p.saldo_negativo === true })));
     this.filas.penalizaciones = this.filas.penalizaciones.filter((x) => x.jornada !== n)
       .concat(pen.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, importe_cent: p.importe_cent })));
     return null;
@@ -135,7 +135,7 @@ export class Simulador {
 
   puntosHistoricos({ p_temporada: t, p_numero: n, p_puntuaciones: pts }) {
     this.filas.puntuaciones = this.filas.puntuaciones.filter((x) => x.jornada !== n)
-      .concat(pts.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, puntos: p.puntos })));
+      .concat(pts.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, puntos: p.puntos, saldo_negativo: p.saldo_negativo === true })));
     return null;
   }
 }

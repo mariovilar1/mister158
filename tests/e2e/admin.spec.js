@@ -155,6 +155,43 @@ test('importación masiva pegada desde Excel con vista previa y confirmación', 
   expect(sim.escrituras.map((e) => e.destino)).toEqual(['rpc/anadir_puntos_historicos', 'rpc/anadir_puntos_historicos', 'rpc/publicar_jornada']);
 });
 
+test('saldo negativo (D11): queda último en el editor, se guarda el estado y la web lo marca', async ({ page }) => {
+  const sim = new Simulador({ factorVerificado: true });
+  await conectar(page, sim);
+  await entrar(page, sim);
+  await rellenar(page, PUNTOS);
+  // El de más puntos (primero en orden alfabético con 61) marca saldo negativo: pasa a ser último y paga 5 €.
+  await page.getByLabel(`${NOMBRES[0]}: saldo negativo, no puntúa`).check();
+  const fila = page.locator('.editor-fila').first();
+  await expect(fila.locator('.ef-pos')).toHaveText('12.º');
+  await expect(fila.locator('.ef-pen')).toHaveText('5,00 €');
+  await page.getByRole('button', { name: 'Publicar jornada' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'J16 publicada' })).toBeVisible();
+  const rpc = sim.escrituras.find((e) => e.destino === 'rpc/publicar_jornada');
+  const conSaldo = rpc.cuerpo.p_puntuaciones.filter((p) => p.saldo_negativo === true);
+  expect(conSaldo).toHaveLength(1);
+  expect(conSaldo[0].puntos).toBe('61.00');
+  expect(rpc.cuerpo.p_penalizaciones.find((p) => p.participante_id === conSaldo[0].participante_id).importe_cent).toBe(500);
+  await page.goto('./#jornada-16');
+  await expect(page.locator('.ranking-puntos li').last()).toContainText('SN');
+  await expect(page.locator('.chip-sn')).toHaveCount(1);
+});
+
+test('importación con «SN»: se guarda el estado de saldo negativo', async ({ page }) => {
+  const sim = new Simulador({ factorVerificado: true });
+  await conectar(page, sim);
+  await entrar(page, sim);
+  await page.getByRole('link', { name: 'Importar' }).click();
+  const fila = ['J16', ...NOMBRES.map((_, i) => (i === 3 ? '-4 SN' : String(60 - i)))].join('\t');
+  await page.getByLabel('Datos pegados').fill([['Jornada', ...NOMBRES].join('\t'), fila].join('\n'));
+  await page.getByRole('button', { name: 'Revisar' }).click();
+  await page.getByRole('button', { name: 'Guardar 1 jornada' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '1 jornada guardada' })).toBeVisible();
+  const rpc = sim.escrituras.find((e) => e.destino === 'rpc/publicar_jornada');
+  expect(rpc.cuerpo.p_puntuaciones.filter((p) => p.saldo_negativo === true).map((p) => p.puntos)).toEqual(['-4.00']);
+});
+
 test('importación con errores: no inventa datos y no guarda jornadas incompletas', async ({ page }) => {
   const sim = new Simulador({ factorVerificado: true });
   await conectar(page, sim);

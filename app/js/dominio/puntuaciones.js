@@ -6,9 +6,11 @@
 import { centesimasAPuntos, puntosACentesimas } from './puntos.js';
 
 /**
- * @typedef {{ participanteId: string, puntos: number | string }} Puntuacion
- * puntos: decimal exacto con hasta 2 decimales (D7). Se normaliza a centésimas para operar.
- * @typedef {{ participanteId: string, puntos: number, centesimas: number }} PuntuacionNormalizada
+ * @typedef {{ participanteId: string, puntos: number | string, saldoNegativo?: boolean }} Puntuacion
+ * puntos: puntuación EFECTIVA contabilizada por Mister, decimal exacto con hasta 2 decimales (D7).
+ * saldoNegativo: true si Mister indica que el participante no puntúa por saldo negativo (D11). Es un estado,
+ * no un valor de puntos: un 0 legítimo y un «no puntúa» se distinguen por este campo, nunca por los puntos.
+ * @typedef {{ participanteId: string, puntos: number, centesimas: number, saldoNegativo?: true }} PuntuacionNormalizada
  */
 
 export class DatosIncompletosError extends Error {
@@ -40,6 +42,9 @@ export function validarPuntuacionesCompletas(puntuaciones, plantilla) {
     if (p.puntos === null || p.puntos === undefined) {
       throw new DatosIncompletosError(`Falta la puntuación de "${p.participanteId}"`, [p.participanteId]);
     }
+    if (p.saldoNegativo !== undefined && typeof p.saldoNegativo !== 'boolean') {
+      throw new TypeError(`saldoNegativo de "${p.participanteId}" debe ser true o false`);
+    }
     try {
       puntosACentesimas(p.puntos);
     } catch (e) {
@@ -53,7 +58,9 @@ export function validarPuntuacionesCompletas(puntuaciones, plantilla) {
   }
   return puntuaciones.map((p) => {
     const centesimas = puntosACentesimas(p.puntos);
-    return { participanteId: p.participanteId, puntos: centesimasAPuntos(centesimas), centesimas };
+    const n = { participanteId: p.participanteId, puntos: centesimasAPuntos(centesimas), centesimas };
+    if (p.saldoNegativo === true) n.saldoNegativo = true;
+    return n;
   });
 }
 
@@ -80,4 +87,9 @@ export function agruparPorPuntos(puntuaciones) {
     posicion += ids.length;
   }
   return grupos;
+}
+
+/** true si alguna puntuación está marcada con saldo negativo (D11). */
+export function haySaldoNegativo(puntuaciones) {
+  return Array.isArray(puntuaciones) && puntuaciones.some((p) => p?.saldoNegativo === true);
 }
