@@ -5,11 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [Sin publicar]
 
 ### Añadido (fase 4, prototipo)
-- Web pública en `app/`: Inicio, Clasificación, Jornadas, Estadísticas, Economía, Reglamento, fichas de participante y
-  acceso discreto a la administración. Modo oscuro por defecto y claro; móvil primero; CSP estricta.
+- Web pública en `app/`: Inicio, Clasificación, Jornadas, Estadísticas, fichas de participante y acceso discreto a la
+  administración. Modo oscuro por defecto y claro; móvil primero; CSP estricta.
 - `app/js/dominio/estadisticas.js`: evolución de penalizaciones y del bote, rachas, extremos y posiciones económicas.
 - Fuentes Barlow (OFL) e iconos Lucide (ISC) alojados en el repositorio; `scripts/generar-iconos.js`.
 - `docs/PROTOTIPO.md` con la cobertura de las 33 funcionalidades.
+- D9: navegación Inicio, Clasificación, Jornadas y Estadísticas; sin apartados Economía ni Reglamento; textos internos eliminados.
 
 ### Añadido (fase 3)
 - Migración de datos `20261211131144_datos_temporada_2026_27`: temporada 2026/27 (38 jornadas), 12 participantes,

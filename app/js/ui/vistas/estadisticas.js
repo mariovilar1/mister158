@@ -1,4 +1,5 @@
-import { h, icono, euros, vacio, chip, cabecera, avatar } from '../dom.js';
+import { h, icono, euros, chip, cabecera, avatar } from '../dom.js';
+import { graficoBote } from '../graficos.js';
 
 function nombres(m, ids) {
   return ids.map((id) => m.nombre(id)).join(', ');
@@ -15,11 +16,11 @@ function tarjetaDato({ ic, titulo, ids, valor, sub, m }) {
         sub ? h('p', { class: 'dato-sub' }, sub) : null)));
 }
 
-function tarjetaPendiente(ic, titulo, texto) {
+function tarjetaPendiente() {
   return h('article', { class: 'dato dato-vacio' },
-    h('p', { class: 'dato-et' }, icono(ic, 'ic ic-s'), titulo),
+    h('p', { class: 'dato-et' }, icono('medal', 'ic ic-s'), 'Récords de puntos'),
     h('p', { class: 'dato-valor' }, '—'),
-    h('p', { class: 'dato-sub' }, texto));
+    h('p', { class: 'dato-sub' }, 'Récord de jornada, victorias y últimos puestos llegan con los puntos'));
 }
 
 function mejorRacha(m) {
@@ -28,7 +29,7 @@ function mejorRacha(m) {
     if (r.maxima > max) { max = r.maxima; ids = [id]; } else if (r.maxima === max) ids.push(id);
   }
   const r = m.rachas.get(ids[0]);
-  return { ids: ids.sort(), max, sub: ids.length === 1 ? `De J${r.desde} a J${r.hasta}` : 'Empate' };
+  return { ids: ids.sort(), max, sub: ids.length === 1 ? `De J${r.desde} a J${r.hasta}` : null };
 }
 
 function comparador(m) {
@@ -67,7 +68,6 @@ function comparador(m) {
       fila('Jornadas penalizadas', ea.jornadasPenalizado, eb.jornadasPenalizado),
       fila('Mejor racha sin penalización', ra.maxima, rb.maxima, false),
       fila('Racha actual', ra.actual, rb.actual, false),
-      h('div', { class: 'cmp-fila cmp-fila-vacia' }, h('span', { class: 'cmp-v' }, '—'), h('span', { class: 'cmp-et' }, 'Puntos, media y victorias'), h('span', { class: 'cmp-v' }, '—')),
       tira);
   };
   selA.addEventListener('change', pintar);
@@ -76,14 +76,13 @@ function comparador(m) {
   return h('section', { class: 'tarjeta' },
     h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Comparador'), icono('arrow-left-right')),
     h('div', { class: 'cmp-selects' }, h('label', { class: 'select' }, selA), h('label', { class: 'select' }, selB)),
-    salida,
-    h('p', { class: 'tarjeta-pie' }, 'La comparación deportiva (puntos, media, victorias) se activará con las puntuaciones.'));
+    salida);
 }
 
 function penalizadasPorJornadas(m) {
   const filas = [...m.eco.filas].sort((a, b) => b.jornadasPenalizado - a.jornadasPenalizado || m.nombre(a.participanteId).localeCompare(m.nombre(b.participanteId)));
   return h('section', { class: 'tarjeta' },
-    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Jornadas penalizadas'), chip(`de ${m.publicadas}`, 'chip-neutro')),
+    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Jornadas penalizadas')),
     h('ol', { class: 'puntos-lista' }, filas.map((f) => h('li', null,
       h('a', { href: `#participante-${f.participanteId}` }, m.nombre(f.participanteId)),
       h('span', { class: 'puntitos', 'aria-label': `${f.jornadasPenalizado} de ${m.publicadas}` },
@@ -95,13 +94,15 @@ export function vistaEstadisticas(m) {
   const { max, min } = m.extremosPen;
   const racha = mejorRacha(m);
   return h('section', { class: 'vista' },
-    cabecera('Estadísticas', `Datos de ${m.publicadas} jornadas publicadas`),
+    cabecera('Estadísticas', `${m.publicadas} jornadas jugadas`),
     h('div', { class: 'datos' },
       tarjetaDato({ m, ic: 'flame', titulo: 'Más penalizado', ids: max.ids, valor: euros(max.valor), sub: `${m.filaEco.get(max.ids[0]).jornadasPenalizado} jornadas penalizadas` }),
       tarjetaDato({ m, ic: 'shield-check', titulo: 'Menos penalizado', ids: min.ids, valor: euros(min.valor), sub: `${m.filaEco.get(min.ids[0]).jornadasPenalizado} jornadas penalizadas` }),
       tarjetaDato({ m, ic: 'zap', titulo: 'Racha más larga sin penalización', ids: racha.ids, valor: `${racha.max} jornadas`, sub: racha.sub }),
-      tarjetaPendiente('medal', 'Récord de puntos en una jornada', 'Disponible con los puntos'),
-      tarjetaPendiente('crown', 'Más victorias de jornada', 'Disponible con los puntos'),
-      tarjetaPendiente('target', 'Más veces último', 'Disponible con los puntos: las posiciones históricas no se deducen de los importes')),
+      tarjetaPendiente()),
+    h('section', { class: 'tarjeta' },
+      h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Evolución del bote'),
+        h('div', { class: 'leyenda' }, h('span', null, h('i', { class: 'linea-real' }), 'Acumulado'), h('span', null, h('i', { class: 'linea-prev' }), 'Máximo posible'))),
+      graficoBote({ bote: m.bote, jornadasTotal: m.temporada.jornadasTotal, maxTeoricoCent: m.prev.boteBrutoMaxTeoricoCent, maxJornadaCent: m.maxJornadaCent })),
     h('div', { class: 'rejilla-2' }, comparador(m), penalizadasPorJornadas(m)));
 }

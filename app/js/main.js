@@ -10,8 +10,6 @@ import { vistaInicio } from './ui/vistas/inicio.js';
 import { vistaClasificacion } from './ui/vistas/clasificacion.js';
 import { vistaJornadas, vistaJornada } from './ui/vistas/jornadas.js';
 import { vistaEstadisticas } from './ui/vistas/estadisticas.js';
-import { vistaEconomia } from './ui/vistas/economia.js';
-import { vistaReglamento } from './ui/vistas/reglamento.js';
 import { vistaParticipante } from './ui/vistas/participante.js';
 import { vistaAdmin } from './ui/vistas/admin.js';
 
@@ -20,8 +18,6 @@ export const SECCIONES = [
   { id: 'clasificacion', texto: 'Clasificación', icono: 'trophy', vista: vistaClasificacion },
   { id: 'jornadas', texto: 'Jornadas', icono: 'calendar-days', vista: vistaJornadas },
   { id: 'estadisticas', texto: 'Estadísticas', icono: 'chart-column', vista: vistaEstadisticas },
-  { id: 'economia', texto: 'Economía', icono: 'wallet', vista: vistaEconomia },
-  { id: 'reglamento', texto: 'Reglamento', icono: 'book-open', vista: vistaReglamento },
 ];
 
 const CLAVE_TEMA = 'm158-tema'; // solo la preferencia visual; nunca credenciales
@@ -61,6 +57,7 @@ function ruta() {
   const part = /^participante-([a-z0-9-]{1,30})$/.exec(hash);
   if (part) return { seccion: 'clasificacion', render: (m) => vistaParticipante(m, part[1]) };
   if (hash === 'admin') return { seccion: null, render: vistaAdmin };
+  if (hash === 'clasificacion-economica') return { seccion: 'clasificacion', render: (m) => vistaClasificacion(m, 1) };
   const sec = SECCIONES.find((x) => x.id === hash) ?? SECCIONES[0];
   return { seccion: sec.id, render: sec.vista };
 }

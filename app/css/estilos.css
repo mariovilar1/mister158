@@ -114,7 +114,7 @@ button, select { font: inherit; color: inherit; }
 
 .lateral {
   position: fixed; z-index: 30; inset: auto 0 0 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   height: calc(var(--nav-alto) + env(safe-area-inset-bottom));
   padding: 6px 6px env(safe-area-inset-bottom);
   background: color-mix(in srgb, var(--sup) 92%, transparent);
@@ -468,3 +468,9 @@ main { padding: 18px max(16px, env(safe-area-inset-left)) 28px; outline: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 main:focus, main:focus-visible { outline: none; }
+.col-gap { display: grid; gap: 18px; }
+.importe-grande { font-size: 30px; color: var(--acento); }
+.hero-datos { font: 600 18px/1 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: #a9b3a6; padding-bottom: 8px; }
+.dato-valor { white-space: nowrap; font-size: clamp(24px, 7vw, 30px); }
+.hero-datos b { white-space: nowrap; color: #fff; font-size: 22px; margin-left: 4px; }
+@media (max-width: 480px) { .dato-cuerpo .avatar { display: none; } }

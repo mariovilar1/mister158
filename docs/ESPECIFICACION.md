@@ -21,7 +21,16 @@ futuras temporadas.
 
 ## 3. Apartados
 
-Inicio · Clasificación · Jornadas · Estadísticas · Economía · Reglamento. Panel de administración con acceso separado.
+Inicio · Clasificación · Jornadas · Estadísticas (D9, 11/12/2026). Panel de administración con acceso separado.
+
+- **Inicio:** progreso de temporada, bote acumulado, resumen de la clasificación y última jornada.
+- **Clasificación:** selector entre clasificación general por puntos y penalizaciones económicas.
+- **Jornadas:** histórico y resultados de cada jornada.
+- **Estadísticas:** récords, rachas, evolución y comparador.
+- Fichas de participante accesibles desde cualquier nombre.
+
+La economía se integra en esos apartados. Pagos, exenciones y liquidación se muestran solo al cierre de la temporada.
+El reglamento se conserva en la documentación interna (`REGLAMENTO.md`), sin pantalla pública.
 
 ## 4. Funcionalidades
 

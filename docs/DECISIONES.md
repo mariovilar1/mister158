@@ -145,10 +145,18 @@ pruebas de permisos usan operaciones sin triggers bloqueantes para comprobar esp
 - **Dependencias nuevas (copiadas al repositorio, versión fija, sin CDN):** fuentes Barlow y Barlow Condensed 5.3.0
   de Fontsource (OFL, solo subconjunto latino, 6 archivos, unos 134 KB) e iconos Lucide 1.76.0 (ISC, 35 iconos en un
   sprite). Motivo: identidad deportiva propia y CSP `'self'` sin terceros.
-- **Navegación móvil:** 5 apartados en la barra inferior y Reglamento en la cabecera (6 no caben con texto legible a
-  360 px). En escritorio, los 6 en la barra lateral.
+- **Navegación:** sustituida por D9 (4 apartados).
 - **Estadísticas sin puntos:** solo las que dependen de penalizaciones (más y menos penalizado, rachas, jornadas
   penalizadas). «Más veces último» espera a los puntos: no se deduce de los importes (coherente con A13).
 - **Racha sin penalización:** jornadas publicadas consecutivas sin importe; la actual se cuenta desde la última.
 - **Exigible y pendiente** se muestran «al cierre» durante la temporada: dependen de la exención del campeón.
+
+### D9 — Navegación y simplificación de la web pública (Mario, 11/12/2026)
+- Apartados públicos: **Inicio, Clasificación, Jornadas y Estadísticas**. Se eliminan los apartados Economía y
+  Reglamento.
+- La información económica se integra en Inicio (bote) y Clasificación (pestaña de penalizaciones). Pagos, exenciones y
+  liquidación aparecen solo al cierre de la temporada.
+- El reglamento sigue en `docs/REGLAMENTO.md`; reglas, validaciones, base de datos y pruebas no cambian.
+- Criterio: nada que no aporte información útil a los participantes; sin explicaciones del funcionamiento interno;
+  avisos solo ante situaciones reales (por ejemplo, publicación en pausa por D8).
 

@@ -54,16 +54,15 @@ export function avatar(p, tam = 'm') {
 
 export const euros = (cent) => formatearEuros(cent);
 
-/** Estado vacío profesional para datos todavía no disponibles. */
-export function vacio({ icono: ic = 'hourglass', titulo, texto, incluye = [], fantasma = 0 }) {
+/** Estado vacío breve para datos todavía no disponibles. */
+export function vacio({ icono: ic = 'hourglass', titulo, texto, fantasma = 0 }) {
   return h('div', { class: 'vacio' },
     fantasma ? h('div', { class: 'fantasma', 'aria-hidden': 'true' },
       Array.from({ length: fantasma }, (_, i) => h('span', { estilo: { '--i': String(i) } }))) : null,
     h('div', { class: 'vacio-cuerpo' },
       h('span', { class: 'vacio-icono' }, icono(ic)),
       h('h3', null, titulo),
-      h('p', null, texto),
-      incluye.length ? h('ul', { class: 'vacio-lista' }, incluye.map((t) => h('li', null, icono('circle-check', 'ic ic-s'), t))) : null));
+      texto ? h('p', null, texto) : null));
 }
 
 /** Cabecera de sección. */

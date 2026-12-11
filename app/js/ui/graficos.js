@@ -61,8 +61,8 @@ export function graficoBote({ bote, jornadasTotal, maxTeoricoCent, maxJornadaCen
     describir: (i) => {
       if (i === 0) return 'Inicio de temporada: 0,00 €.';
       const r = reales.find((x) => x.numero === i);
-      if (r) return `J${i}: ${euros(r.acumuladoCent)} acumulados (real).`;
-      return `J${i}: hasta ${euros(ultima.acumuladoCent + (i - ultima.numero) * maxJornadaCent)} como máximo teórico (previsión).`;
+      if (r) return `J${i}: ${euros(r.acumuladoCent)} acumulados.`;
+      return `J${i}: hasta ${euros(ultima.acumuladoCent + (i - ultima.numero) * maxJornadaCent)} como máximo.`;
     },
     dibujar: (svg, w, alto, sel) => {
       const iz = 44; const de = 12; const ar = 14; const ab = 26;

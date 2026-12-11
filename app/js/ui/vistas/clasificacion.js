@@ -1,7 +1,7 @@
-import { h, icono, euros, vacio, chip, cabecera, avatar } from '../dom.js';
+import { h, icono, euros, vacio, cabecera, avatar } from '../dom.js';
 
 /** Pestañas accesibles (role=tablist) sin cambiar el hash. */
-export function pestanas(id, opciones) {
+export function pestanas(id, opciones, inicial = 0) {
   const botones = [];
   const paneles = [];
   const activar = (i) => {
@@ -21,11 +21,11 @@ export function pestanas(id, opciones) {
     }, icono(o.icono, 'ic ic-s'), o.texto));
     paneles.push(h('div', { role: 'tabpanel', id: `${id}-panel-${i}`, 'aria-labelledby': `${id}-tab-${i}`, class: 'panel' }, o.contenido()));
   });
-  activar(0);
+  activar(inicial);
   return [h('div', { class: 'pestanas', role: 'tablist' }, botones), ...paneles];
 }
 
-export function tablaEconomica(m) {
+function rankingEconomico(m) {
   const max = m.eco.filas[0]?.penalizadoCent || 1;
   return h('ol', { class: 'ranking ranking-completo' }, m.eco.filas.map((f) => h('li', null,
     h('span', { class: 'pos' }, String(m.posEco.get(f.participanteId))),
@@ -35,28 +35,37 @@ export function tablaEconomica(m) {
     h('span', { class: 'importe' }, euros(f.penalizadoCent)))));
 }
 
-export function vistaClasificacion(m) {
+/** Cuentas por participante: solo cuando significan algo (temporada cerrada o pagos registrados). */
+function cuentas(m) {
+  const cerrada = m.temporada.estado === 'cerrada';
+  if (!cerrada && m.eco.totales.pagadoCent === 0) return null;
+  const cols = cerrada ? ['Penalizado', 'Exención', 'A pagar', 'Pagado', 'Pendiente'] : ['Penalizado', 'Pagado'];
+  const celdas = (f) => (cerrada
+    ? [f.penalizadoCent, f.exentoCent, f.exigibleCent, f.pagadoCent, f.pendienteCent]
+    : [f.penalizadoCent, f.pagadoCent]).map((c) => h('td', { class: 'num' }, euros(c)));
+  return h('section', { class: 'tarjeta' },
+    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Pagos')),
+    h('div', { class: 'scroll' }, h('table', { class: 'tabla' },
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Participante'), cols.map((t) => h('th', { scope: 'col', class: 'num' }, t)))),
+      h('tbody', null, m.eco.filas.map((f) => h('tr', null, h('th', { scope: 'row' }, m.nombre(f.participanteId)), celdas(f)))))));
+}
+
+export function vistaClasificacion(m, inicial = 0) {
   return h('section', { class: 'vista' },
-    cabecera('Clasificación', `Temporada ${m.temporada.nombre} · ${m.publicadas} de ${m.temporada.jornadasTotal} jornadas`),
+    cabecera('Clasificación', `Jornada ${m.publicadas} de ${m.temporada.jornadasTotal}`),
     ...pestanas('clasif', [
       {
-        texto: 'General', icono: 'trophy',
+        texto: 'Puntos', icono: 'trophy',
         contenido: () => h('div', { class: 'tarjeta tarjeta-destacada' },
-          vacio({
-            icono: 'trophy',
-            titulo: 'Clasificación general por puntos',
-            texto: 'Se calculará automáticamente en cuanto se incorporen los puntos de cada jornada. Las puntuaciones de J1–J15 aún no están disponibles y no se rellenan con ceros.',
-            incluye: ['Posición y puntos acumulados', 'Diferencia de puntos con el líder', 'Cambio de posición respecto a la jornada anterior', 'Líder provisional (sin exención hasta el cierre)'],
-            fantasma: 8,
-          }),
-          h('p', { class: 'nota' }, icono('info', 'ic ic-s'), 'Criterio de desempate en la general: ', chip('Pendiente de decidir (D2)', 'chip-aviso'), ' Con empate en cabeza al final no se asigna campeón.')),
+          vacio({ icono: 'trophy', titulo: 'Esperando los puntos', texto: 'La clasificación por puntos aparecerá en cuanto se carguen las jornadas.', fantasma: 8 })),
       },
       {
-        texto: 'Económica', icono: 'wallet',
-        contenido: () => h('div', { class: 'tarjeta' },
-          h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Penalizaciones acumuladas'), chip(`Total ${euros(m.eco.totales.penalizadoCent)}`, 'chip-lima')),
-          tablaEconomica(m),
-          h('p', { class: 'tarjeta-pie' }, 'Importes generados por las penalizaciones de las jornadas publicadas. No son pagos: se abonan al final de la temporada.')),
+        texto: 'Penalizaciones', icono: 'wallet',
+        contenido: () => h('div', { class: 'col-gap' },
+          h('div', { class: 'tarjeta' },
+            h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Bote acumulado'), h('span', { class: 'importe importe-grande' }, euros(m.eco.totales.penalizadoCent))),
+            rankingEconomico(m)),
+          cuentas(m)),
       },
-    ]));
+    ], inicial));
 }
