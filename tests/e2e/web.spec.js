@@ -113,6 +113,15 @@ test('con puntos: la clasificación deportiva pasa a primer plano y cada jornada
   await expect(page.locator('.tarjeta').first()).toContainText('Puntos');
   await ir(page, 'inicio');
   await expect(page.locator('.ranking-puntos li')).toHaveCount(5);
+  await ir(page, `participante-${ids[0]}`);
+  await expect(page.locator('.puntos-max .dato-valor')).toHaveText('60 pts');
+  await expect(page.locator('.puntos-max .dato-sub')).toHaveText('J15');
+  await expect(page.locator('.puntos-media .dato-valor')).toHaveText('60 pts');
+  await expect(page.locator('.puntos-media .dato-sub')).toHaveText('1 jornada');
+  // Una jornada pendiente seleccionada en el gráfico no muestra texto.
+  await page.locator('.graf').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.graf-info')).toHaveText('');
 });
 
 test('jornadas parciales (D13): J23 y J30 a la vez, etiqueta «Parcial», aviso provisional y bote intacto', async ({ page }) => {

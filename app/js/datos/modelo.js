@@ -4,7 +4,7 @@
  */
 import {
   resumenEconomico, clasificacionGeneral, clasificacionJornada, evolucionPenalizaciones,
-  rachasSinPenalizacion, posicionesEconomicas, extremos, REGLA_2026_27, tienePuntos, tienePuntosParciales,
+  rachasSinPenalizacion, posicionesEconomicas, resumenPuntos, extremos, REGLA_2026_27, tienePuntos, tienePuntosParciales,
 } from '../dominio/index.js';
 
 export function construirModelo({ temporada, participantes, jornadas, pagos }) {
@@ -32,6 +32,7 @@ export function construirModelo({ temporada, participantes, jornadas, pagos }) {
     general: clasificacionGeneral(jornadas, plantilla),
     evol: evolucionPenalizaciones(jornadas, plantilla),
     rachas: rachasSinPenalizacion(jornadas, plantilla),
+    puntos: resumenPuntos(jornadas, plantilla),
     posEco: posicionesEconomicas(eco.filas),
     extremosPen: extremos(eco.filas, (f) => f.penalizadoCent),
     extremosVeces: extremos(eco.filas, (f) => f.jornadasPenalizado),

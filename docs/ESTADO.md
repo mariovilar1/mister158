@@ -66,6 +66,9 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   empaquetado y despliegue; se verifica con el despliegue automático tras fusionar el PR que lo incluye. Si falla:
   lanzarlo a mano desde `main`, nunca «Re-run failed jobs».
 
+- **Ficha de participante (11/12/2026, petición de Mario):** puntuación máxima y media (solo jornadas finalizadas) y
+  sin texto al seleccionar una jornada pendiente en el gráfico. Sin migraciones.
+
 ## Siguiente paso propuesto
 0. **J1–J15 cargadas (11/12/2026 19:21 UTC, autorización de Mario):** `operar-jornadas.js --modo aplicar` en
    `mister158`. Verificado (lectura como anon): 180 puntuaciones, 61 penalizaciones y 209,95 € intactos, acumulados de
