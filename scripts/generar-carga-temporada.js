@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { eurosACentimos, importarJornadaHistorica, REGLA_2026_27 } from '../app/js/dominio/index.js';
 
-const MIGRACION = new URL('../supabase/migrations/20261211130451_datos_temporada_2026_27.sql', import.meta.url);
+const MIGRACION = new URL('../supabase/migrations/20261211131144_datos_temporada_2026_27.sql', import.meta.url);
 const PRUEBA = new URL('../supabase/tests/database/04_datos_reales.test.sql', import.meta.url);
 // Total publicado por Mario el 11/12/2026. Si el fixture no suma esto, no se genera nada.
 const TOTAL_ESPERADO_CENT = 20995;

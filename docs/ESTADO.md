@@ -17,20 +17,29 @@
 
 - **Configuración de Mario (11/12/2026):** check «Migraciones, RLS y pgTAP» obligatorio en `main` y política de
   contraseñas reforzada en Supabase Auth.
-- **Fase 3 (en PR):** migración de datos `20261211130451_datos_temporada_2026_27`, generada desde el fixture por
-  `scripts/generar-carga-temporada.js` (ver A13): 12 participantes, temporada 2026/27 activa con 38 jornadas
-  (J1–J15 publicadas como históricas, J16–J38 pendientes), tramos 5/4/3/2 € y 61 penalizaciones históricas
-  (209,95 €). Sin puntuaciones ni pagos. Prueba pgTAP `04_datos_reales` (36 comprobaciones).
+- **Fase 3 (PR #4, aplicada el 11/12/2026 con autorización de Mario):** migración de datos
+  `20261211131144_datos_temporada_2026_27`, generada desde el fixture por `scripts/generar-carga-temporada.js`
+  (ver A13). Verificación en remoto:
+  - 1 temporada 2026/27 activa, sin campeón, 38 jornadas: J1–J15 publicadas (históricas), J16–J38 pendientes.
+  - 12 participantes, 12 en plantilla activos, tramos 5/4/3/2 €.
+  - 61 penalizaciones, 61 claves distintas (sin duplicados). 14,00 € por jornada salvo J12 = 13,95 €.
+  - Total 209,95 €. Acumulados: adri 28,15; pablo 26,65; david 22,00; rober 19,00; alex 18,50; jaco 17,50;
+    tato 17,15; pepe 15,00; mario 14,00; mateo 12,50; pedro 10,50; becerra 9,00 €.
+  - 0 puntuaciones (al leer, los puntos de J1–J15 salen NULL), 0 pagos, recaudado 0.
+  - RLS (bloque revertido): anon lee 12 participantes y 61 penalizaciones pero no inserta, actualiza, borra ni lee
+    auditoría (42501); un autenticado ajeno con aal2 no cambia nada; el administrador con aal1 no escribe (42501);
+    con aal2 `es_admin()` es true, pero reimportar J1 se rechaza (P0001). Total intacto tras los intentos.
+  - Migraciones: 2 en el repositorio y 2 en remoto con la misma versión y el mismo md5 de su texto.
+  - Auditoría: 128 filas de la carga (rol `postgres`). 0 tablas sin RLS; 32 políticas en `public`.
 
 ## Estado actual de la base de datos
-Remoto: esquema creado y **sin datos de la liga** hasta aplicar la migración de la fase 3, que requiere autorización
-expresa de Mario tras fusionar el PR. Mario aún no tiene factor TOTP registrado, así que hoy no puede escribir: es lo
-esperado hasta el panel de administración.
+Remoto con la temporada 2026/27 cargada (J1–J15 sin puntos). Mario aún no tiene factor TOTP, así que no puede
+escribir desde la API hasta el panel de administración.
 
 ## Siguiente paso propuesto
-1. Aplicar en remoto la migración de la fase 3 (con autorización) y verificar los acumulados.
-2. **Fase 4:** web pública de solo lectura y diseño visual (GitHub Pages + Playwright).
-3. **Fase 5:** panel de administración con alta de TOTP, verificación y recuperación de acceso.
+1. **Fase 4:** web pública de solo lectura y diseño visual (GitHub Pages + Playwright). Primero un prototipo visual
+   con los datos reales para aprobar el diseño; después la implementación.
+2. **Fase 5:** panel de administración con alta de TOTP, verificación y recuperación de acceso.
 
 ## Decisiones pendientes
 - **D2:** desempate de la clasificación general.
