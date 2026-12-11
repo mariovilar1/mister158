@@ -9,3 +9,4 @@ export * from './clasificacion.js';
 export * from './temporada.js';
 export * from './economia.js';
 export * from './prevision.js';
+export * from './estadisticas.js';

@@ -21,7 +21,9 @@ Coste objetivo: 0 €/mes.
 
 ```
 app/js/dominio/        Motor de reglas (penalizaciones, clasificaciones, economía, cierre, previsión)
-app/js/datos/          Traducción motor <-> filas y RPC de Supabase
+app/js/datos/          Traducción motor <-> filas y RPC de Supabase; fuente de datos y modelo de presentación
+app/js/ui/             Vistas, gráficos SVG y utilidades de DOM seguras
+app/css, app/fuentes, app/iconos   Estilos, tipografías e iconos alojados (sin CDN)
 tests/unit/            Pruebas del motor (node --test)
 tests/fixtures/        Datos reales verificados (histórico J1–J15)
 supabase/migrations/   Migraciones SQL (esquema, RLS, RPC, auditoría)
@@ -53,3 +55,10 @@ Flujo: rama de trabajo → pull request → CI en verde → fusión en `main` (p
 - [Estado y siguientes pasos](docs/ESTADO.md)
 - [Registro de cambios](CHANGELOG.md)
 - Normas para agentes: [AGENTS.md](AGENTS.md) y [CLAUDE.md](CLAUDE.md)
+
+## Ver la web en local
+
+```bash
+python3 -m http.server 8158   # desde la raíz del repositorio
+# abrir http://127.0.0.1:8158/app/
+```

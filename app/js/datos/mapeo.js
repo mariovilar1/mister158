@@ -71,3 +71,11 @@ export function jornadasDesdeFilas(filasJornadas, filasPuntuaciones, filasPenali
     })
     .sort((a, b) => a.numero - b.numero);
 }
+
+/**
+ * Iniciales de presentación: 3 primeras letras del nombre, sin tildes, en mayúsculas (A13).
+ * La misma función genera las de la migración de datos, así que ambas fuentes coinciden.
+ */
+export function inicialesDe(nombre) {
+  return nombre.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+}

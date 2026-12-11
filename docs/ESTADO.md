@@ -36,9 +36,12 @@
 Remoto con la temporada 2026/27 cargada (J1–J15 sin puntos). Mario aún no tiene factor TOTP, así que no puede
 escribir desde la API hasta el panel de administración.
 
+- **Fase 4 (en curso):** prototipo visual navegable en `app/` con datos económicos reales y estados vacíos para lo que
+  depende de puntos. Detalle y cobertura de las 33 funcionalidades en `docs/PROTOTIPO.md`. Pendiente de aprobación.
+
 ## Siguiente paso propuesto
-1. **Fase 4:** web pública de solo lectura y diseño visual (GitHub Pages + Playwright). Primero un prototipo visual
-   con los datos reales para aprobar el diseño; después la implementación.
+1. **Fase 4:** tras aprobar el prototipo, implementación definitiva: lectura desde Supabase, pruebas Playwright en la
+   CI y despliegue en GitHub Pages (Mario debe activar *Settings → Pages → Source: GitHub Actions*).
 2. **Fase 5:** panel de administración con alta de TOTP, verificación y recuperación de acceso.
 
 ## Decisiones pendientes
