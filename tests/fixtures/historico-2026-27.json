@@ -1,0 +1,381 @@
+{
+  "_fuente": "Mensaje de Mario del 11/12/2026 (inicio del proyecto). Importes en euros tal como se publicaron; no editar sin autorización.",
+  "temporada": {
+    "id": "2026-27",
+    "nombre": "2026/27",
+    "jornadasTotal": 38,
+    "estado": "activa",
+    "campeonId": null
+  },
+  "participantes": [
+    {
+      "id": "mario",
+      "nombre": "Mario"
+    },
+    {
+      "id": "tato",
+      "nombre": "Tato"
+    },
+    {
+      "id": "rober",
+      "nombre": "Rober"
+    },
+    {
+      "id": "pablo",
+      "nombre": "Pablo"
+    },
+    {
+      "id": "pepe",
+      "nombre": "Pepe"
+    },
+    {
+      "id": "pedro",
+      "nombre": "Pedro"
+    },
+    {
+      "id": "adri",
+      "nombre": "Adri"
+    },
+    {
+      "id": "alex",
+      "nombre": "Alex"
+    },
+    {
+      "id": "mateo",
+      "nombre": "Mateo"
+    },
+    {
+      "id": "david",
+      "nombre": "David"
+    },
+    {
+      "id": "becerra",
+      "nombre": "Becerra"
+    },
+    {
+      "id": "jaco",
+      "nombre": "Jaco"
+    }
+  ],
+  "jornadas": [
+    {
+      "numero": 1,
+      "penalizaciones": [
+        {
+          "participanteId": "adri",
+          "importe": "5"
+        },
+        {
+          "participanteId": "pablo",
+          "importe": "3,50"
+        },
+        {
+          "participanteId": "tato",
+          "importe": "3,50"
+        },
+        {
+          "participanteId": "jaco",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "penalizaciones": [
+        {
+          "participanteId": "pepe",
+          "importe": "5"
+        },
+        {
+          "participanteId": "jaco",
+          "importe": "4"
+        },
+        {
+          "participanteId": "pablo",
+          "importe": "3"
+        },
+        {
+          "participanteId": "mario",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "penalizaciones": [
+        {
+          "participanteId": "tato",
+          "importe": "5"
+        },
+        {
+          "participanteId": "alex",
+          "importe": "3,50"
+        },
+        {
+          "participanteId": "pablo",
+          "importe": "3,50"
+        },
+        {
+          "participanteId": "mario",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "penalizaciones": [
+        {
+          "participanteId": "pepe",
+          "importe": "4,50"
+        },
+        {
+          "participanteId": "tato",
+          "importe": "4,50"
+        },
+        {
+          "participanteId": "adri",
+          "importe": "3"
+        },
+        {
+          "participanteId": "mateo",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 5,
+      "penalizaciones": [
+        {
+          "participanteId": "jaco",
+          "importe": "5"
+        },
+        {
+          "participanteId": "pedro",
+          "importe": "4"
+        },
+        {
+          "participanteId": "tato",
+          "importe": "2,50"
+        },
+        {
+          "participanteId": "adri",
+          "importe": "2,50"
+        }
+      ]
+    },
+    {
+      "numero": 6,
+      "penalizaciones": [
+        {
+          "participanteId": "becerra",
+          "importe": "5"
+        },
+        {
+          "participanteId": "alex",
+          "importe": "4"
+        },
+        {
+          "participanteId": "rober",
+          "importe": "3"
+        },
+        {
+          "participanteId": "mario",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 7,
+      "penalizaciones": [
+        {
+          "participanteId": "david",
+          "importe": "5"
+        },
+        {
+          "participanteId": "jaco",
+          "importe": "3,50"
+        },
+        {
+          "participanteId": "pepe",
+          "importe": "3,50"
+        },
+        {
+          "participanteId": "mario",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 8,
+      "penalizaciones": [
+        {
+          "participanteId": "david",
+          "importe": "5"
+        },
+        {
+          "participanteId": "alex",
+          "importe": "4"
+        },
+        {
+          "participanteId": "rober",
+          "importe": "3"
+        },
+        {
+          "participanteId": "mario",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 9,
+      "penalizaciones": [
+        {
+          "participanteId": "david",
+          "importe": "5"
+        },
+        {
+          "participanteId": "rober",
+          "importe": "4"
+        },
+        {
+          "participanteId": "alex",
+          "importe": "3"
+        },
+        {
+          "participanteId": "mateo",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 10,
+      "penalizaciones": [
+        {
+          "participanteId": "adri",
+          "importe": "5"
+        },
+        {
+          "participanteId": "mateo",
+          "importe": "4"
+        },
+        {
+          "participanteId": "jaco",
+          "importe": "3"
+        },
+        {
+          "participanteId": "pepe",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 11,
+      "penalizaciones": [
+        {
+          "participanteId": "pablo",
+          "importe": "5"
+        },
+        {
+          "participanteId": "mario",
+          "importe": "4"
+        },
+        {
+          "participanteId": "mateo",
+          "importe": "2,50"
+        },
+        {
+          "participanteId": "rober",
+          "importe": "2,50"
+        }
+      ]
+    },
+    {
+      "numero": 12,
+      "penalizaciones": [
+        {
+          "participanteId": "david",
+          "importe": "5"
+        },
+        {
+          "participanteId": "rober",
+          "importe": "4"
+        },
+        {
+          "participanteId": "pablo",
+          "importe": "1,65"
+        },
+        {
+          "participanteId": "tato",
+          "importe": "1,65"
+        },
+        {
+          "participanteId": "adri",
+          "importe": "1,65"
+        }
+      ]
+    },
+    {
+      "numero": 13,
+      "penalizaciones": [
+        {
+          "participanteId": "adri",
+          "importe": "5"
+        },
+        {
+          "participanteId": "alex",
+          "importe": "4"
+        },
+        {
+          "participanteId": "rober",
+          "importe": "2,50"
+        },
+        {
+          "participanteId": "pedro",
+          "importe": "2,50"
+        }
+      ]
+    },
+    {
+      "numero": 14,
+      "penalizaciones": [
+        {
+          "participanteId": "pablo",
+          "importe": "5"
+        },
+        {
+          "participanteId": "becerra",
+          "importe": "4"
+        },
+        {
+          "participanteId": "adri",
+          "importe": "3"
+        },
+        {
+          "participanteId": "david",
+          "importe": "2"
+        }
+      ]
+    },
+    {
+      "numero": 15,
+      "penalizaciones": [
+        {
+          "participanteId": "pablo",
+          "importe": "5"
+        },
+        {
+          "participanteId": "pedro",
+          "importe": "4"
+        },
+        {
+          "participanteId": "adri",
+          "importe": "3"
+        },
+        {
+          "participanteId": "mateo",
+          "importe": "2"
+        }
+      ]
+    }
+  ]
+}
