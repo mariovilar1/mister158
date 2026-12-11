@@ -11,6 +11,23 @@ import { argumentosImportarHistorica, argumentosPublicarJornada } from '../app/j
 const RUTA = new URL('../supabase/tests/database/03_compatibilidad.test.sql', import.meta.url);
 const fx = JSON.parse(readFileSync(new URL('../tests/fixtures/historico-2026-27.json', import.meta.url), 'utf8'));
 const plantilla = fx.participantes.map((p) => p.id);
+const PREAMBULO_VACIAR = [
+  '-- Estas pruebas parten de un esquema vacío: se retiran los datos reales cargados por migración',
+  '-- solo dentro de esta transacción (el ROLLBACK final los restaura).',
+  'alter table public.temporada_participantes disable trigger plantilla_validar;',
+  'delete from public.penalizaciones;',
+  'delete from public.puntuaciones;',
+  'delete from public.pagos;',
+  'delete from public.jornadas;',
+  'delete from public.tramos_penalizacion;',
+  'delete from public.temporada_participantes;',
+  'delete from public.temporadas;',
+  'delete from public.participantes;',
+  'set constraints all immediate; -- vacía los eventos diferidos de los DELETE',
+  'alter table public.temporada_participantes enable trigger plantilla_validar;',
+  'set constraints all deferred; -- vuelve al modo por defecto (ambas restricciones son initially deferred)',
+  'delete from private.auditoria;',
+];
 const lit = (v) => `'${String(v).replaceAll("'", "''")}'`;
 const json = (v) => `${lit(JSON.stringify(v))}::jsonb`;
 
@@ -33,6 +50,8 @@ l.push('begin;');
 l.push('create extension if not exists pgtap with schema extensions;');
 const pruebas = 4 + plantilla.length;
 l.push(`select plan(${pruebas});`);
+// Parte de un esquema vacío: retira los datos reales de la migración solo dentro de la transacción.
+l.push(...PREAMBULO_VACIAR);
 l.push("insert into auth.users (id, email) values ('11111111-1111-1111-1111-111111111111', 'admin@example.test');");
 l.push("insert into private.administradores (user_id) values ('11111111-1111-1111-1111-111111111111');");
 l.push(`insert into public.participantes (id, nombre, iniciales) values ${fx.participantes.map((p) => `(${lit(p.id)}, ${lit(p.nombre)}, ${lit(p.nombre.slice(0, 2).toUpperCase())})`).join(', ')};`);

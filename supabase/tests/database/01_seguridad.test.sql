@@ -2,6 +2,21 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(51);
+-- Estas pruebas parten de un esquema vacío: se retiran los datos reales cargados por migración
+-- solo dentro de esta transacción (el ROLLBACK final los restaura).
+alter table public.temporada_participantes disable trigger plantilla_validar;
+delete from public.penalizaciones;
+delete from public.puntuaciones;
+delete from public.pagos;
+delete from public.jornadas;
+delete from public.tramos_penalizacion;
+delete from public.temporada_participantes;
+delete from public.temporadas;
+delete from public.participantes;
+set constraints all immediate; -- vacía los eventos diferidos de los DELETE
+alter table public.temporada_participantes enable trigger plantilla_validar;
+set constraints all deferred; -- vuelve al modo por defecto (ambas restricciones son initially deferred)
+delete from private.auditoria;
 
 -- ---------- Datos de partida (como postgres) ----------
 insert into auth.users (id, email) values
