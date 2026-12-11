@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Corregido (despliegue, A21)
+- `pages.yml`: empaquetado y despliegue en trabajos separados para evitar la carrera «No artifacts named
+  github-pages» al desplegar tras la CI de `main`.
+
 ### Añadido (jornadas parciales, D13)
 - Migración `jornadas_parciales`: estado `parcial`, RPC `guardar_jornada_parcial` y disparador de coherencia; pgTAP 07.
 - Motor: `guardarJornadaParcial`, `tienePuntosParciales`, `ESTADO`; la general suma parciales y lo indica; el cierre

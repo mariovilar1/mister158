@@ -297,3 +297,21 @@ provisionales sin duplicarse. Con parciales no se cierra la temporada. Regla en 
   (`provisional`, `jornadasParciales`); `clasificacionJornada` marca `provisional`; `validarCierre` añade
   `jornadas_parciales`. Panel: «Guardar como parcial» / «Actualizar parcial» / «Finalizar jornada».
   `operar-jornadas.js --parcial`.
+
+### A21 — Despliegue de Pages en dos trabajos (11/12/2026)
+- **Síntoma:** tras fusionar los PR #9 y #10, `pages.yml` (disparado por `workflow_run`) falló en «Desplegar» con
+  «No artifacts named "github-pages" were found for this workflow run»; el lanzamiento manual funcionó.
+- **Causa raíz (registros de las ejecuciones 48853695096 y 48860516584):** `upload-pages-artifact` subió y finalizó el
+  artefacto, y `deploy-pages`, en el mismo trabajo, pidió la lista de artefactos ~0,25–0,35 s después y obtuvo
+  «Found 0 artifact(s)»; el artefacto sí existe en la ejecución. Mismo runner, mismas versiones de acciones y mismo
+  workflow que las ejecuciones correctas de las 14:16–14:56 («Found 1»): es una condición de carrera con la
+  consistencia eventual del servicio de artefactos, no un fallo de permisos ni de configuración. El reintento del
+  trabajo fallido empeora el caso («Found 2»: el artefacto del primer intento sigue en la ejecución y `deploy-pages`
+  exige exactamente uno), por eso solo funcionaba un lanzamiento nuevo.
+- **Corrección:** separar `empaquetar` (checkout + `upload-pages-artifact`, solo `contents: read`) y `desplegar`
+  (`needs: empaquetar`; `configure-pages` + `deploy-pages`, con `pages: write` e `id-token: write` y entorno
+  `github-pages`), el esquema de los flujos de ejemplo de GitHub. El cambio de trabajo da tiempo a que el artefacto
+  sea visible. Mismo disparo, misma condición (CI verde de un push a `main` o manual desde `main`), sin tocar la CI ni
+  las protecciones; además el trabajo con permiso de escritura en Pages ya no ejecuta el código del repositorio.
+- **Límite:** reduce la carrera, no la elimina por contrato de GitHub. Si vuelve a fallar: lanzar el flujo a mano
+  (Actions → Despliegue en GitHub Pages → Run workflow, rama `main`); **no** usar «Re-run failed jobs».
