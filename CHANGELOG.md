@@ -7,7 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ### Añadido (saldo negativo, D11)
 - Motor: `saldoNegativo` por puntuación; quien no puntúa por saldo negativo queda último y, si son varios, empatan en
   la cola (`gruposDePosicion`, `posicionesDeJornada`, `calcularPenalizaciones`, `clasificacionJornada`).
-- Migración `20261211190000_saldo_negativo` (columna `puntuaciones.saldo_negativo`) y prueba pgTAP 06.
+- Migración `20261211185453_saldo_negativo` (columna `puntuaciones.saldo_negativo`) y prueba pgTAP 06.
 - Panel: casilla «SN» en el editor; importación con `-4 SN`; exportación CSV con la misma marca.
 - Web pública: etiqueta «SN» en la clasificación de la jornada.
 - Pruebas unitarias (`tests/unit/saldo-negativo.test.js`) y de interfaz del editor y la importación.

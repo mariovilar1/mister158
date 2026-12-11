@@ -26,7 +26,7 @@ Estados: **Aprobada** (por Mario), **Propuesta** (aplicada de forma reversible, 
 | A10 | 11/12/2026 | Proyecto Supabase `mister158` en eu-west-3 (París), plan Free, separado de NTL | Aplicada |
 | A11 | 11/12/2026 | El nombre del archivo de migración usa la versión registrada en remoto (`20261211124650`) | Aplicada |
 | A12 | 11/12/2026 | Avisos de Supabase aceptados: tablas `private` sin políticas (denegación total intencionada) y protección de contraseñas filtradas (solo plan Pro) | Aceptada |
-| A19 | 11/12/2026 | Estado de saldo negativo como columna booleana de `puntuaciones`; funciones con la misma firma | Aplicada en el repositorio; migración remota pendiente de autorización |
+| A19 | 11/12/2026 | Estado de saldo negativo como columna booleana de `puntuaciones`; funciones con la misma firma | Aplicada (remoto `20261211185453`) |
 
 ## Detalle
 
@@ -245,8 +245,8 @@ compensan 12 puntuaciones por semana. Los puntos se introducen con el editor o c
 extrae los datos de capturas de Mister). No se conserva código de sincronización ni gestión de sesiones externas.
 
 ### A19 — Saldo negativo en la base de datos (11/12/2026)
-Migración `20261211190000_saldo_negativo`: columna `puntuaciones.saldo_negativo boolean not null default false` y
+Migración `20261211185453_saldo_negativo`: columna `puntuaciones.saldo_negativo boolean not null default false` y
 `publicar_jornada` / `anadir_puntos_historicos` con la misma firma, que leen `saldo_negativo` de cada elemento (si
 falta, `false`; si no es booleano, error). Así la web y el panel anteriores siguen funcionando con la migración ya
-aplicada. Al revés no: la web nueva lee la columna, por lo que **la migración debe aplicarse antes de fusionar**.
-Prueba pgTAP 06.
+aplicada. Al revés no: la web nueva lee la columna, por lo que la migración se aplicó antes de fusionar (11/12/2026,
+autorizada por Mario; versión remota `20261211185453`, nombre del archivo igualado según A11). Prueba pgTAP 06.
