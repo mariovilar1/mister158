@@ -52,7 +52,7 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   clave vale `false`. Avisos de Supabase sin cambios (A12). D12: sincronización automática con Mister descartada.
 
 - **Procedimiento semanal (A20), 11/12/2026:** PR #9 fusionado; el despliegue de Pages falló por un error transitorio
-  de GitHub al leer el artefacto y se relanzó con éxito (commit `8fb322c`). Puntos J1–J15 (180) verificados con el
+  al leer el artefacto (A21) y se relanzó con éxito (commit `8fb322c`). Puntos J1–J15 (180) verificados con el
   motor y con un cálculo independiente: 0 discrepancias con las 61 penalizaciones; acumulados de penalización
   idénticos (209,95 €). Simulación completa en `mister158` con las RPC del panel (revertida, 0 filas residuales).
 
@@ -61,8 +61,10 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   61 penalizaciones, 209,95 €), 0 tablas sin RLS, 32 políticas, 0 `SECURITY DEFINER` en `public`.
   **J23 cargada como parcial** (captura de Mario; simulación idéntica a la vista previa; auditoría operación 665):
   192 puntos, bote sin cambios. La general (J1–J15 + J23 parcial) coincide punto por punto con la de Mister.
-- **Despliegue de Pages:** el disparo automático tras la CI de `main` falló dos veces seguidas con «No artifacts
-  named github-pages» (A17); el lanzamiento manual funciona. Pendiente investigar la causa.
+- **Despliegue de Pages (A21):** el disparo automático tras la CI de `main` falló dos veces con «No artifacts named
+  github-pages». Causa: carrera entre subir el artefacto y listarlo en el mismo trabajo. Corregido separando
+  empaquetado y despliegue; se verifica con el despliegue automático tras fusionar el PR que lo incluye. Si falla:
+  lanzarlo a mano desde `main`, nunca «Re-run failed jobs».
 
 ## Siguiente paso propuesto
 0. **J1–J15 cargadas (11/12/2026 19:21 UTC, autorización de Mario):** `operar-jornadas.js --modo aplicar` en

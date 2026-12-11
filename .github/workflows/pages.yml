@@ -2,6 +2,9 @@ name: Despliegue en GitHub Pages
 
 # Publica app/ cuando la CI de main termina en verde. Requiere (una vez, a mano):
 # Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+#
+# Empaquetar y desplegar van en trabajos separados (A21): con ambos pasos en el mismo trabajo, deploy-pages pedía la
+# lista de artefactos ~0,3 s después de subirlo y a veces aún no aparecía («No artifacts named github-pages»).
 on:
   workflow_run:
     workflows: [CI]
@@ -17,9 +20,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  empaquetar:
+    name: Empaquetar la web
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Empaquetar solo app/ (sin pruebas, documentación ni scripts)
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+
   desplegar:
     name: Publicar la web
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    needs: empaquetar
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -29,15 +49,7 @@ jobs:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          persist-credentials: false
       - uses: actions/configure-pages@v6
-      - name: Empaquetar solo app/ (sin pruebas, documentación ni scripts)
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: app
       - name: Desplegar
         id: despliegue
         uses: actions/deploy-pages@v5

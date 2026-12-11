@@ -72,4 +72,5 @@ Sin conexión: cambiar temporalmente `fuente` a `'local'` en `app/js/config.js`,
 ## Publicación
 
 `main` se publica en GitHub Pages con `.github/workflows/pages.yml` cuando la CI de `main` termina en verde. Solo se
-sube la carpeta `app/`.
+sube la carpeta `app/`. Empaquetado y despliegue van en dos trabajos (A21). Si un despliegue falla, se lanza de nuevo a mano
+desde Actions → «Despliegue en GitHub Pages» → *Run workflow* (rama `main`); no uses «Re-run failed jobs».
