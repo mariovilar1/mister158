@@ -4,6 +4,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Cambiado (ficha de participante)
+- Tarjeta «Puntos»: puntuación máxima (con todas las jornadas en que se logró) y media, solo de jornadas finalizadas
+  (D13: las parciales no cuentan). Motor: `resumenPuntos`.
+- Gráfico «Jornada a jornada»: al seleccionar una jornada sin jugar ya no aparece «Jxx: pendiente.».
+
 ### Corregido (despliegue, A21)
 - `pages.yml`: empaquetado y despliegue en trabajos separados para evitar la carrera «No artifacts named
   github-pages» al desplegar tras la CI de `main`.

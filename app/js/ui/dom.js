@@ -79,7 +79,7 @@ export function enlaceParticipante(m, id, tam = 's') {
 export const puntos = (valor) => formatearPuntos(puntosACentesimas(valor));
 
 /** Lista legible de jornadas: «J23» o «J23 y J30». */
-const listaJornadas = (nums) => {
+export const listaJornadas = (nums) => {
   const t = nums.map((n) => `J${n}`);
   return t.length > 1 ? `${t.slice(0, -1).join(', ')} y ${t.at(-1)}` : t[0];
 };

@@ -6,6 +6,7 @@
  * @module dominio/estadisticas
  */
 import { assertCentimos } from './dinero.js';
+import { puntosACentesimas } from './puntos.js';
 
 const publicadasOrdenadas = (jornadas) =>
   jornadas.filter((j) => j.estado === 'publicada').sort((a, b) => a.numero - b.numero);
@@ -94,4 +95,31 @@ export function posicionesEconomicas(filas) {
     pos.set(f.participanteId, anterior && anterior.penalizadoCent === f.penalizadoCent ? pos.get(anterior.participanteId) : i + 1);
   });
   return pos;
+}
+
+/**
+ * Puntos de cada participante en las jornadas FINALIZADAS: máxima (con todas las jornadas en que la logró) y media.
+ * D13: las parciales no cuentan (sus puntos son provisionales). Sin jornadas con puntos: null, nunca 0.
+ * La media se redondea a la centésima más cercana (solo presentación; los puntos no son dinero).
+ * @returns {Map<string, { maxCent: number, jornadasMax: number[], mediaCent: number, jornadas: number } | null>}
+ */
+export function resumenPuntos(jornadas, plantilla) {
+  const res = new Map(plantilla.map((id) => [id, null]));
+  const suma = new Map();
+  for (const j of publicadasOrdenadas(jornadas)) {
+    if (!Array.isArray(j.puntuaciones) || j.puntuaciones.length === 0) continue;
+    for (const p of j.puntuaciones) {
+      if (!res.has(p.participanteId)) continue;
+      const c = puntosACentesimas(p.puntos);
+      const r = res.get(p.participanteId);
+      suma.set(p.participanteId, (suma.get(p.participanteId) ?? 0) + c);
+      if (!r) res.set(p.participanteId, { maxCent: c, jornadasMax: [j.numero], mediaCent: 0, jornadas: 1 });
+      else {
+        r.jornadas += 1;
+        if (c > r.maxCent) { r.maxCent = c; r.jornadasMax = [j.numero]; } else if (c === r.maxCent) r.jornadasMax.push(j.numero);
+      }
+    }
+  }
+  for (const [id, r] of res) if (r) r.mediaCent = Math.round(suma.get(id) / r.jornadas);
+  return res;
 }

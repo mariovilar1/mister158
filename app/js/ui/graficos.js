@@ -52,7 +52,7 @@ export function graficoPenalizacionesJornada({ serie, jornadasTotal, maxCent, no
     indice: (xr, w) => Math.floor((xr - 36) / Math.max((w - 48) / jornadasTotal, 1)),
     describir: (i) => {
       const n = i + 1;
-      if (!porNumero.has(n)) return `J${n}: pendiente.`;
+      if (!porNumero.has(n)) return ''; // jornada sin jugar: sin texto
       const c = porNumero.get(n);
       return c > 0 ? `J${n}: ${euros(c)} de penalización.` : `J${n}: sin penalización.`;
     },

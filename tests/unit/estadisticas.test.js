@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   evolucionPenalizaciones, evolucionBote, rachasSinPenalizacion, extremos, posicionesEconomicas, resumenEconomico,
+  resumenPuntos,
 } from '../../app/js/dominio/index.js';
 import { jornadasHistoricas, cargarFixtureHistorico } from './ayudas.js';
 
@@ -66,4 +67,26 @@ test('posiciones económicas con empates 1-2-2-4', () => {
     { participanteId: 'c', penalizadoCent: 500 }, { participanteId: 'd', penalizadoCent: 100 },
   ]);
   assert.deepEqual([...pos], [['a', 1], ['b', 2], ['c', 2], ['d', 4]]);
+});
+
+test('resumen de puntos: máxima con empates y media de las finalizadas; parciales y pendientes no cuentan; sin puntos es null', () => {
+  // Puntos SINTÉTICOS solo para la prueba.
+  const pts = (n, estado, mapa) => ({
+    temporadaId: 't', numero: n, estado, penalizaciones: [],
+    puntuaciones: Object.entries(mapa).map(([participanteId, puntos]) => ({ participanteId, puntos })),
+  });
+  const js = [
+    pts(1, 'publicada', { a: 50, b: '62,5', c: -3 }),
+    pts(2, 'publicada', { a: 71, b: 40, c: -1.25 }),
+    pts(3, 'publicada', { a: 71, b: '62.5', c: -1.25 }),
+    pts(4, 'parcial', { a: 99, b: 99, c: 99 }),
+    { temporadaId: 't', numero: 5, estado: 'pendiente', penalizaciones: [], puntuaciones: null },
+  ];
+  const r = resumenPuntos(js, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(r.get('a'), { maxCent: 7100, jornadasMax: [2, 3], mediaCent: 6400, jornadas: 3 });
+  assert.deepEqual(r.get('b'), { maxCent: 6250, jornadasMax: [1, 3], mediaCent: 5500, jornadas: 3 });
+  // (-300 - 125 - 125) / 3 = -183,33… -> -183 centésimas.
+  assert.deepEqual(r.get('c'), { maxCent: -125, jornadasMax: [2, 3], mediaCent: -183, jornadas: 3 });
+  assert.equal(r.get('d'), null);
+  assert.equal(resumenPuntos(jornadas, plantilla).get('adri'), null); // histórico sin puntos en el fixture
 });

@@ -1,4 +1,5 @@
-import { h, icono, euros, vacio, chip, cabecera, avatar } from '../dom.js';
+import { h, icono, euros, vacio, chip, cabecera, avatar, listaJornadas } from '../dom.js';
+import { formatearPuntos } from '../../dominio/index.js';
 import { graficoPenalizacionesJornada } from '../graficos.js';
 
 export function vistaParticipante(m, id) {
@@ -7,6 +8,7 @@ export function vistaParticipante(m, id) {
   const eco = m.filaEco.get(id);
   const racha = m.rachas.get(id);
   const serie = m.evol.get(id);
+  const pts = m.puntos.get(id);
   const peor = serie.reduce((a, x) => (x.importeCent > a.importeCent ? x : a), { importeCent: 0, numero: null });
   const media = m.publicadas ? Math.floor(eco.penalizadoCent / m.publicadas) : 0;
   const total = m.plantilla.length;
@@ -33,7 +35,17 @@ export function vistaParticipante(m, id) {
     h('div', { class: 'rejilla-2' },
       h('section', { class: 'tarjeta' },
         h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Puntos')),
-        vacio({ icono: 'trending-up', titulo: 'Esperando los puntos' })),
+        pts
+          ? h('div', { class: 'puntos-resumen' },
+            h('div', { class: 'puntos-max' },
+              h('p', { class: 'dato-et' }, icono('trophy', 'ic ic-s'), 'Máxima'),
+              h('p', { class: 'dato-valor' }, `${formatearPuntos(pts.maxCent)} pts`),
+              h('p', { class: 'dato-sub' }, listaJornadas(pts.jornadasMax))),
+            h('div', { class: 'puntos-media' },
+              h('p', { class: 'dato-et' }, icono('trending-up', 'ic ic-s'), 'Media'),
+              h('p', { class: 'dato-valor' }, `${formatearPuntos(pts.mediaCent)} pts`),
+              h('p', { class: 'dato-sub' }, `${pts.jornadas} ${pts.jornadas === 1 ? 'jornada' : 'jornadas'}`)))
+          : vacio({ icono: 'trending-up', titulo: 'Esperando los puntos' })),
       h('section', { class: 'tarjeta' },
         h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Penalizaciones')),
         h('ol', { class: 'lista-jornadas' }, serie.filter((x) => x.importeCent > 0).map((x) => h('li', null,
