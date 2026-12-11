@@ -22,6 +22,8 @@ Estados: **Aprobada** (por Mario), **Propuesta** (aplicada de forma reversible, 
 | A8 | 11/12/2026 | Campeón asignado por trigger de la BD al cerrar; nunca por el cliente | Aplicada |
 | A9 | 11/12/2026 | CLI de Supabase en CI vía `npx supabase@3.6.0` (versión exacta) | Aplicada |
 | A10 | 11/12/2026 | Proyecto Supabase `mister158` en eu-west-3 (París), plan Free, separado de NTL | Aplicada |
+| A11 | 11/12/2026 | El nombre del archivo de migración usa la versión registrada en remoto (`20261211124650`) | Aplicada |
+| A12 | 11/12/2026 | Avisos de Supabase aceptados: tablas `private` sin políticas (denegación total intencionada) y protección de contraseñas filtradas (solo plan Pro) | Aceptada |
 
 ## Detalle
 
@@ -93,3 +95,15 @@ de alterarlo. El RPC envía los puntos como texto decimal para que JSON no intro
 ### A8 — Cierre de temporada
 `UPDATE temporadas SET estado = 'cerrada'` dispara la validación: todas las jornadas publicadas, puntos completos y
 líder único. El trigger asigna `campeon_id`; no se puede fijar a mano. Reabrir solo es posible sin pagos registrados.
+
+### A11 — Versión de la migración
+`apply_migration` registra su propia versión (`20261211124650`). El archivo se renombra para que el repositorio y
+`supabase_migrations.schema_migrations` coincidan. Se comprobó que el texto aplicado es idéntico al del repositorio
+(md5 `e7948db8a658c769eb83b03ed07ac55b`).
+
+### A12 — Avisos de seguridad aceptados (11/12/2026)
+- `rls_enabled_no_policy` (INFO) en `private.administradores` y `private.auditoria`: sin políticas = nadie accede por la
+  API; solo el panel y las funciones internas. Es lo buscado.
+- `auth_leaked_password_protection` (WARN): la comprobación contra HaveIBeenPwned solo existe en el plan Pro.
+  Mitigación: contraseña larga y única, longitud mínima y caracteres exigidos en Auth, y MFA obligatorio para escribir.
+- Rendimiento (INFO): índice no usado y FK `temporada_campeon_en_plantilla` sin índice: irrelevante con 12 participantes.

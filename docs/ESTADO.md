@@ -4,35 +4,36 @@
 
 ## Hecho
 - **Fases 0 y 1:** repositorio, documentación, CI y motor de reglas (PR #1).
-- **Fase 2 (PR #2, pendiente de revisión):**
-  - Proyecto Supabase `mister158` creado (ref `pjpzotlljpzmbnauiqtg`, eu-west-3, plan Free, 0 €). Separado de NTL.
-  - Migración inicial: modelo relacional, RLS, administrador con MFA, auditoría, RPC y vistas económicas.
-  - Motor adaptado a D5 (previsión indeterminada) y D7 (puntos decimales exactos). D8 aplicado.
-  - Pruebas: 67 unitarias (JS) y 111 pgTAP (seguridad 51, integridad 44, compatibilidad motor/BD 16).
+- **Fase 2 (PR #2):** modelo relacional, RLS, administrador con MFA, auditoría, RPC, pruebas (67 JS + 111 pgTAP).
+- **Puesta en marcha de Supabase (11/12/2026):**
+  - Migración `20261211124650_esquema_inicial` aplicada en `mister158` (ref `pjpzotlljpzmbnauiqtg`, eu-west-3, Free).
+    Texto idéntico al del repositorio (md5 verificado).
+  - Mario registrado en `private.administradores`. Configuración de Auth hecha por Mario: registro desactivado, TOTP
+    habilitado, Site URL.
+  - Verificación en la base de datos real (`scripts/generar-verificacion-remota.js`, todo revertido, 0 filas residuales):
+    anon y usuario ajeno no escriben (42501); admin con aal1 no escribe; admin con aal2 sí; `private` inaccesible por la
+    API; importación de prueba del histórico J1–J15: 209,95 €, 12 acumulados correctos, J12 = 13,95 €, 0 puntuaciones.
+  - Avisos de seguridad revisados (ver A12). NTL no se ha tocado.
+
+## Estado actual de la base de datos
+Esquema creado y **sin datos de la liga** (la importación real es la fase 3). Mario aún no tiene factor TOTP
+registrado, así que hoy no puede escribir: es lo esperado hasta el panel de administración.
+
+## Siguiente paso propuesto
+**Fase 3 — Carga inicial:** temporada 2026/27, 12 participantes, tramos 5/4/3/2 € e histórico J1–J15 (sin puntos)
+mediante una migración de datos generada desde el fixture, con verificación de los 12 acumulados y 209,95 €.
+
+Después: **fase 4** (web pública) y **fase 5** (panel de administración con alta de TOTP, verificación y recuperación).
 
 ## Pendiente de Mario
-### En GitHub
-1. Revisar y fusionar el PR de la fase 2.
-
-### En Supabase (panel del proyecto `mister158`)
-Los nombres de menú son los de la documentación vigente; si alguno no coincide, envía una captura.
-1. **Authentication → Sign In / Providers**: desactivar *Allow new users to sign up*.
-2. **Authentication → Users → Add user → Create new user**: tu correo y una contraseña robusta escrita solo ahí,
-   con *Auto Confirm User* marcado. Pasa a Claude **solo el UUID** del usuario (no es secreto).
-3. **Authentication → Multi-Factor**: comprobar que *TOTP (App Authenticator)* está habilitado.
-4. **Authentication → URL Configuration**: *Site URL* `https://mariovilar1.github.io/mister158/`.
-5. No crear claves secretas ni compartir la `service_role`/secret key. La app solo usará la clave publicable.
-
-## Siguiente paso
-1. Tras fusionar el PR 2: Claude aplica la migración al proyecto remoto y revisa los avisos de seguridad (advisors).
-2. Con el UUID: Claude registra tu usuario en `private.administradores`.
-3. **Fase 3 — Importación del histórico J1–J15** (sin puntos) mediante `importar_jornada_historica`.
+1. Añadir el check «Migraciones, RLS y pgTAP» como obligatorio en el ruleset de `main`.
+2. En Supabase, *Authentication → Sign In / Providers → Email*: longitud mínima de contraseña 12 o más y exigir
+   minúsculas, mayúsculas, dígitos y símbolos (gratis; compensa no tener protección de contraseñas filtradas).
 
 ## Decisiones pendientes
-- **D2:** desempate de la clasificación general. Sin él no se puede cerrar una temporada con empate en cabeza.
-- **D8:** regla de reparto si falta un participante. Sin ella no se publican jornadas con un desactivado.
+- **D2:** desempate de la clasificación general.
+- **D8:** regla de reparto si falta un participante.
 
 ## Limitaciones conocidas
-- Sin puntuaciones J1–J15: no hay clasificación deportiva, líder ni estadísticas de puntos hasta que se introduzcan.
-- Estadísticas (récords, rachas, comparador) pendientes para la fase 4.
+- Sin puntuaciones J1–J15: no hay clasificación deportiva ni estadísticas de puntos hasta que se introduzcan.
 - Plan Free: sin copias automáticas y pausa tras 7 días sin actividad (copia diaria prevista en la fase 7).

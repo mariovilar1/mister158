@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Operación (11/12/2026)
+- Migración inicial aplicada en el proyecto Supabase `mister158`; archivo renombrado a la versión remota `20261211124650`.
+- `scripts/generar-verificacion-remota.js`: verificación de permisos e histórico en la base de datos real sin dejar cambios.
+
 ### Añadido (fase 2)
 - Migración inicial de Supabase: `participantes`, `temporadas`, `temporada_participantes`, `tramos_penalizacion`,
   `jornadas`, `puntuaciones`, `penalizaciones`, `pagos`; esquema `private` con `administradores`, `auditoria` y `notas_pago`.
