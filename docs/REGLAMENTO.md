@@ -54,6 +54,11 @@ Si el cálculo con los puntos no coincide, manda el histórico y la aplicación 
   ocupa la última posición a efectos de penalizaciones, sea cual sea su puntuación. Si son varios, empatan entre sí en
   las últimas posiciones (1 → 5 €; 2 → 4,50 €; 3 → 4 €; 4 → 3,50 €; 5 → 2,80 € cada uno). Los demás se ordenan por
   puntos. Para la clasificación general cuentan los puntos efectivos de Mister. No es lo mismo que obtener 0 puntos.
+- **Jornadas parciales (D13, aprobada el 11/12/2026):** una jornada aún no finalizada (por ejemplo, con partidos
+  adelantados) puede registrarse como **parcial**. Sus puntos son provisionales: cuentan en la clasificación general,
+  que lo indica, pero no generan penalizaciones ni cuentan en el bote, la economía, las estadísticas ni las rachas.
+  Al finalizar la jornada, los puntos definitivos sustituyen a los provisionales y se calculan sus penalizaciones.
+  No se puede cerrar la temporada con jornadas parciales.
 
 ## 7. Participantes
 

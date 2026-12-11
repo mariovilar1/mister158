@@ -127,7 +127,8 @@ export function analizarPuntosPegados(texto, participantes, jornadasTotal) {
 /**
  * Qué haría guardar cada jornada importada, sin tocar nada (vista previa).
  *  - histórica: se añaden los puntos y se CONSERVAN sus penalizaciones; se listan las discrepancias (D3).
- *  - pendiente: se publica con las penalizaciones calculadas.
+ *  - pendiente o parcial: se publica (finaliza) con las penalizaciones calculadas; en una parcial se sustituyen los
+ *    puntos provisionales (D13).
  *  - calculada ya publicada: se reedita (requiere confirmación); se muestran las penalizaciones nuevas.
  * @param {{ numero: number, puntuaciones: object[] }[]} importadas
  * @param {import('./jornadas.js').Jornada[]} jornadas de la temporada
@@ -147,7 +148,8 @@ export function planificarImportacion(importadas, jornadas, plantilla, regla, { 
         };
       }
       const j = publicarJornada(actual, puntuaciones, plantilla, regla, { desactivados });
-      return { numero, accion: actual.estado === 'publicada' ? 'reeditar' : 'publicar', jornada: j, discrepancias: [], sobrescribe: actual.estado === 'publicada' };
+      // D13: finalizar una parcial sustituye sus puntos provisionales (sin duplicar).
+      return { numero, accion: actual.estado === 'publicada' ? 'reeditar' : 'publicar', jornada: j, discrepancias: [], sobrescribe: actual.estado !== 'pendiente' };
     } catch (e) {
       return { numero, accion: 'error', error: e.message, discrepancias: [], sobrescribe: false };
     }

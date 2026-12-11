@@ -1,11 +1,11 @@
-import { h, icono, euros, vacio, enlaceParticipante, avatar, rankingPuntos } from '../dom.js';
+import { h, icono, euros, vacio, enlaceParticipante, avatar, rankingPuntos, avisoProvisional } from '../dom.js';
 
 /** Tira de 38 casillas: una por jornada (publicada, siguiente o pendiente). */
 export function tiraTemporada(m) {
   return h('ol', { class: 'tira', 'aria-label': `${m.publicadas} de ${m.temporada.jornadasTotal} jornadas jugadas` },
     m.jornadas.map((j) => h('li', {
-      class: j.estado === 'publicada' ? 'hecha' : j.numero === m.publicadas + 1 ? 'siguiente' : '',
-      title: `J${j.numero}`,
+      class: j.estado === 'publicada' ? 'hecha' : j.estado === 'parcial' ? 'parcial' : j.numero === m.publicadas + 1 ? 'siguiente' : '',
+      title: j.estado === 'parcial' ? `J${j.numero} · Parcial` : `J${j.numero}`,
     })));
 }
 
@@ -46,7 +46,7 @@ function clasificacionDeportiva(m) {
     h('h2', null, 'Clasificación'),
     m.hayPuntos ? h('a', { class: 'mas', href: '#clasificacion' }, 'Ver', icono('chevron-right', 'ic ic-s')) : null);
   if (!m.hayPuntos) return h('section', { class: 'tarjeta' }, cab, vacio({ icono: 'trophy', titulo: 'Esperando los puntos' }));
-  return h('section', { class: 'tarjeta tarjeta-destacada' }, cab, rankingPuntos(m, 5));
+  return h('section', { class: 'tarjeta tarjeta-destacada' }, cab, avisoProvisional(m), rankingPuntos(m, 5));
 }
 
 function economicaResumida(m) {

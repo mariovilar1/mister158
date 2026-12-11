@@ -7,7 +7,7 @@
  */
 import { agruparPorPuntos, validarPuntuacionesCompletas } from './puntuaciones.js';
 import { centesimasAPuntos } from './puntos.js';
-import { tienePuntos } from './jornadas.js';
+import { tienePuntos, tienePuntosParciales } from './jornadas.js';
 import { gruposDePosicion } from './penalizaciones.js';
 
 /** Posición de cada participante (ranking "1-2-2-4") a partir de un mapa id -> centésimas. */
@@ -21,14 +21,17 @@ function rankingDesdeTotales(totales) {
 /**
  * Clasificación de una jornada con sus penalizaciones.
  * D11: quien no puntúa por saldo negativo ocupa las últimas posiciones (las mismas que para penalizar).
+ * D13: una jornada parcial se clasifica con sus puntos provisionales (`provisional: true`) y sin penalizaciones.
  * @param {import('./jornadas.js').Jornada} jornada
  * @param {string[]} plantilla
  */
 export function clasificacionJornada(jornada, plantilla) {
-  const penal = new Map(jornada.penalizaciones.map((p) => [p.participanteId, p.importeCent]));
-  if (!tienePuntos(jornada)) {
+  const provisional = tienePuntosParciales(jornada);
+  const penal = new Map(provisional ? [] : jornada.penalizaciones.map((p) => [p.participanteId, p.importeCent]));
+  if (!tienePuntos(jornada) && !provisional) {
     return {
       conPuntos: false,
+      provisional: false,
       filas: plantilla.map((id) => ({ participanteId: id, puntos: null, posicion: null, penalizacionCent: penal.get(id) ?? 0 })),
     };
   }
@@ -41,18 +44,21 @@ export function clasificacionJornada(jornada, plantilla) {
       posicion: pos.get(p.participanteId), penalizacionCent: penal.get(p.participanteId) ?? 0,
     }))
     .sort((a, b) => a.posicion - b.posicion || a.participanteId.localeCompare(b.participanteId));
-  return { conPuntos: true, filas };
+  return { conPuntos: true, provisional, filas };
 }
 
 /**
- * Clasificación general acumulada.
+ * Clasificación general acumulada. D13: suma también los puntos provisionales de las jornadas parciales y lo indica
+ * (`provisional`, `jornadasParciales`); una general con parciales no está completa.
  * @param {import('./jornadas.js').Jornada[]} jornadas de UNA temporada
  * @param {string[]} plantilla
  */
 export function clasificacionGeneral(jornadas, plantilla) {
   const publicadas = jornadas.filter((j) => j.estado === 'publicada').sort((a, b) => a.numero - b.numero);
-  const conPuntos = publicadas.filter(tienePuntos);
+  const parciales = jornadas.filter(tienePuntosParciales);
+  const conPuntos = [...publicadas.filter(tienePuntos), ...parciales].sort((a, b) => a.numero - b.numero);
   const jornadasSinPuntos = publicadas.filter((j) => !tienePuntos(j)).map((j) => j.numero);
+  const jornadasParciales = parciales.map((j) => j.numero).sort((a, b) => a - b);
 
   const acumular = (lista) => {
     const tot = new Map(plantilla.map((id) => [id, 0]));
@@ -66,8 +72,10 @@ export function clasificacionGeneral(jornadas, plantilla) {
     return {
       sinDatos: true,
       completa: false,
+      provisional: false,
       jornadasConPuntos: [],
       jornadasSinPuntos,
+      jornadasParciales,
       lideres: [],
       empateEnCabeza: false,
       filas: plantilla.map((id) => ({ participanteId: id, puntos: null, posicion: null, diferenciaLider: null, posicionAnterior: null, cambio: null })),
@@ -96,9 +104,11 @@ export function clasificacionGeneral(jornadas, plantilla) {
 
   return {
     sinDatos: false,
-    completa: jornadasSinPuntos.length === 0,
+    completa: jornadasSinPuntos.length === 0 && jornadasParciales.length === 0,
+    provisional: jornadasParciales.length > 0,
     jornadasConPuntos: conPuntos.map((j) => j.numero),
     jornadasSinPuntos,
+    jornadasParciales,
     lideres,
     empateEnCabeza: lideres.length > 1,
     filas,

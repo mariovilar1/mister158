@@ -41,12 +41,15 @@ Mario y, si confirma, se actualiza esta tabla por PR.
   3,50 / 2,80 € cada uno). La clasificación general suma los puntos efectivos.
 - Si la captura no deja claro si hay saldo negativo, preguntar.
 
-## 4. Jornadas pendientes y partidos adelantados
-- Solo se registra una jornada **terminada** (todos sus partidos jugados). Claude no puede comprobarlo por sí solo con
-  una captura: si la captura no lo deja claro, pregunta a Mario. Nunca se registran puntos parciales.
-- Partidos adelantados (ej.: J23 con dos partidos jugados): la jornada sigue **pendiente** hasta completarse. La
-  clasificación general de Mister ya incluye esos puntos, así que **no coincidirá** con la suma de la web: no se
-  ajusta nada para cuadrarla.
+## 4. Jornadas pendientes, parciales y partidos adelantados (D13)
+- Una jornada **terminada** (todos sus partidos jugados) se registra como finalizada, con penalizaciones. Claude no
+  puede comprobarlo por sí solo con una captura: si no está claro, pregunta a Mario.
+- Partidos adelantados o jornada a medias: solo si Mario lo pide, se registra como **parcial** (`--parcial`):
+  puntos provisionales que cuentan en la general, sin penalizaciones ni efecto en el bote. Puede haber varias.
+- Corrección de Mister en una parcial: mismo flujo con `--parcial --corregir`, mostrando antes y después.
+- Al finalizar una parcial: flujo normal sin `--parcial` (no hace falta `--corregir`); los puntos definitivos
+  sustituyen a los provisionales y se calculan las penalizaciones.
+- La general de Mister puede incluir partidos que la web aún no tiene: no se ajusta nada para cuadrarla.
 - Las jornadas pueden registrarse en cualquier orden (J24 antes que J23 si J23 sigue abierta).
 - Jornadas históricas J1–J15: penalizaciones originales intocables (D3). Sus puntos se cargaron el 11/12/2026
   (`tests/fixtures/puntos-2026-27-j1-j15.tsv`).
@@ -68,7 +71,7 @@ Mario y, si confirma, se actualiza esta tabla por PR.
 1. Generar el bloque definitivo con los mismos datos:
    `node scripts/operar-jornadas.js datos.tsv --admin <uuid> --modo aplicar --aprobacion "Mario, <fecha y hora>, <cita>" > aplicar.sql`
 2. Ejecutarlo en `mister158`. Es una única transacción: comprobaciones previas, RPC del panel
-   (`publicar_jornada` / `anadir_puntos_historicos`), fila de auditoría `operacion / claude-mcp` y verificación
+   (`publicar_jornada` / `anadir_puntos_historicos` / `guardar_jornada_parcial`), fila de auditoría `operacion / claude-mcp` y verificación
    posterior. Si algo no cuadra, se revierte entero.
 3. Verificar y comunicar: puntuaciones (12 más), penalizaciones de la jornada (14 € salvo pérdidas por redondeo),
    bote, jornadas publicadas, clasificación general y que la web pública lo muestra (lee Supabase en directo).

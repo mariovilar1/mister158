@@ -1,4 +1,4 @@
-import { h, icono, euros, vacio, cabecera, avatar, rankingPuntos } from '../dom.js';
+import { h, icono, euros, vacio, cabecera, avatar, rankingPuntos, avisoProvisional } from '../dom.js';
 
 /** Pestañas accesibles (role=tablist) sin cambiar el hash. */
 export function pestanas(id, opciones, inicial = 0) {
@@ -58,7 +58,7 @@ export function vistaClasificacion(m, inicial = m.hayPuntos ? 0 : 1) {
       {
         texto: 'Puntos', icono: 'trophy',
         contenido: () => (m.hayPuntos
-          ? h('div', { class: 'tarjeta tarjeta-destacada' }, rankingPuntos(m))
+          ? h('div', { class: 'tarjeta tarjeta-destacada' }, avisoProvisional(m), rankingPuntos(m))
           : h('div', { class: 'tarjeta' }, vacio({ icono: 'trophy', titulo: 'Esperando los puntos' }))),
       },
       {

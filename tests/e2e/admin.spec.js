@@ -177,6 +177,36 @@ test('saldo negativo (D11): queda último en el editor, se guarda el estado y la
   await expect(page.locator('.chip-sn')).toHaveCount(1);
 });
 
+test('jornada parcial (D13): guardar, corregir y finalizar sustituyendo los provisionales', async ({ page }) => {
+  const sim = new Simulador({ factorVerificado: true });
+  await conectar(page, sim);
+  await entrar(page, sim);
+  await page.goto('./#admin-jornada-23');
+  await rellenar(page, PUNTOS);
+  await page.getByRole('button', { name: 'Guardar como parcial' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'J23 guardada como parcial' })).toBeVisible();
+  const rpc = sim.escrituras.find((e) => e.destino === 'rpc/guardar_jornada_parcial');
+  expect(rpc.cuerpo.p_numero).toBe(23);
+  expect(rpc.cuerpo.p_puntuaciones).toHaveLength(12);
+  expect(rpc.cuerpo).not.toHaveProperty('p_penalizaciones');
+  await expect(page.locator('.tarjeta-cab .chip-parcial')).toHaveText('Parcial');
+  // Corrección de Mister: pide confirmación y vuelve a guardar como parcial.
+  await page.getByLabel(`Puntos de ${NOMBRES[0]}`).fill('62');
+  await page.getByRole('button', { name: 'Actualizar parcial' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Actualizar' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'J23 guardada como parcial' })).toBeVisible();
+  expect(sim.escrituras.filter((e) => e.destino === 'rpc/guardar_jornada_parcial')).toHaveLength(2);
+  // Finalizar: confirma y publica con penalizaciones; los puntos se sustituyen (12, sin duplicar).
+  await page.getByRole('button', { name: 'Finalizar jornada' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Finalizar' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'J23 publicada' })).toBeVisible();
+  const fin = sim.escrituras.find((e) => e.destino === 'rpc/publicar_jornada');
+  expect(fin.cuerpo.p_numero).toBe(23);
+  expect(fin.cuerpo.p_penalizaciones.reduce((a, p) => a + p.importe_cent, 0)).toBe(1400);
+  expect(sim.filas.puntuaciones.filter((x) => x.jornada === 23)).toHaveLength(12);
+  expect(sim.filas.jornadas.find((x) => x.numero === 23).estado).toBe('publicada');
+});
+
 test('importación con «SN»: se guarda el estado de saldo negativo', async ({ page }) => {
   const sim = new Simulador({ factorVerificado: true });
   await conectar(page, sim);

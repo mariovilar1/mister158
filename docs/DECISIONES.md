@@ -278,3 +278,22 @@ Petición de Mario: enviar solo la captura de cada jornada y aprobar. Procedimie
 - **Alternativas descartadas:** usuario técnico con TOTP (obligaría a guardar el secreto TOTP: prohibido); clave
   `service_role` o Edge Function con secreto (credenciales nuevas que custodiar); escritura directa en tablas (se
   salta las RPC).
+
+### D13 — Jornadas parciales (Mario, 11/12/2026)
+Tres estados de jornada: **pendiente** (sin puntos), **parcial** (puntos provisionales) y **publicada** (= finalizada:
+puntos definitivos y penalizaciones). Las parciales cuentan en la clasificación general (con aviso «Incluye Jxx
+provisional») y no cuentan en penalizaciones, bote, economía, estadísticas ni rachas. Puede haber varias a la vez y no
+es exclusivo de la J23. Se pueden corregir mientras sean parciales; al finalizar, los definitivos sustituyen a los
+provisionales sin duplicarse. Con parciales no se cierra la temporada. Regla en `docs/REGLAMENTO.md` §6.
+- **Implementación mínima** (migración `jornadas_parciales`): valor `parcial` en `jornadas.estado`; el disparador de
+  `puntuaciones` acepta parciales y el de `penalizaciones` sigue exigiendo `publicada`; disparador
+  `jornadas_estado_coherente` (una no publicada no tiene penalizaciones; una pendiente no tiene puntos); RPC
+  `guardar_jornada_parcial` (`SECURITY INVOKER`, `es_admin()` + `aal2`, auditoría por disparadores). Sin tablas
+  nuevas, sin cambios en RLS, MFA, `publicar_jornada` (ya sustituye los puntos al publicar), vistas económicas (ya
+  filtran `publicada`) ni cierre (ya exige todas publicadas). J1–J15 no se tocan: la RPC rechaza las históricas.
+- **Compatibilidad:** la web y el panel publicados antes de esta versión ven una parcial como no publicada (sin
+  romperse): no muestran sus puntos y pueden finalizarla con «Publicar jornada».
+- **Motor:** `ESTADO`, `guardarJornadaParcial`, `tienePuntosParciales`; `clasificacionGeneral` suma parciales
+  (`provisional`, `jornadasParciales`); `clasificacionJornada` marca `provisional`; `validarCierre` añade
+  `jornadas_parciales`. Panel: «Guardar como parcial» / «Actualizar parcial» / «Finalizar jornada».
+  `operar-jornadas.js --parcial`.

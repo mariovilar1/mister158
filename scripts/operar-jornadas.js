@@ -15,14 +15,16 @@
 //
 // Uso:
 //   node scripts/operar-jornadas.js <puntos.tsv> --admin <uuid> --modo simular|aplicar \
-//        [--aprobacion "texto"] [--corregir] > /tmp/operacion.sql
+//        [--aprobacion "texto"] [--corregir] [--parcial] > /tmp/operacion.sql
+// --parcial (D13): guarda puntos provisionales (guardar_jornada_parcial), sin penalizaciones. Sin --parcial, una
+//   jornada parcial se finaliza con publicar_jornada y sus puntos provisionales se sustituyen.
 // <puntos.tsv>: mismo formato que Panel → Importar (cabecera Jornada | Adri | Alex …; saldo negativo «0 SN»).
 import { readFileSync } from 'node:fs';
 import {
   analizarPuntosPegados, planificarImportacion, importarJornadaHistorica, jornadaPendiente, calcularPenalizaciones,
-  posicionesDeJornada, eurosACentimos, formatearEuros, REGLA_2026_27,
+  posicionesDeJornada, eurosACentimos, formatearEuros, guardarJornadaParcial, REGLA_2026_27,
 } from '../app/js/dominio/index.js';
-import { argumentosPublicarJornada, argumentosPuntosHistoricos } from '../app/js/datos/mapeo.js';
+import { argumentosPublicarJornada, argumentosPuntosHistoricos, argumentosJornadaParcial } from '../app/js/datos/mapeo.js';
 
 const args = process.argv.slice(2);
 const opcion = (nombre) => { const i = args.indexOf(nombre); return i >= 0 ? args[i + 1] : undefined; };
@@ -31,6 +33,7 @@ const admin = opcion('--admin');
 const modo = opcion('--modo');
 const aprobacion = opcion('--aprobacion') ?? '';
 const corregir = args.includes('--corregir');
+const parcial = args.includes('--parcial');
 if (!fichero || fichero.startsWith('--')) throw new Error('Indica el fichero TSV con los puntos');
 if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(admin ?? '')) throw new Error('--admin <uuid> obligatorio');
 if (!['simular', 'aplicar'].includes(modo)) throw new Error('--modo simular|aplicar obligatorio');
@@ -58,7 +61,15 @@ const estado = Array.from({ length: fx.temporada.jornadasTotal }, (_, i) => {
     }, plantilla, regla)
     : jornadaPendiente(temporada, i + 1);
 });
-const plan = planificarImportacion(importadas, estado, plantilla, regla);
+const plan = parcial
+  ? importadas.map(({ numero, puntuaciones }) => {
+    try {
+      return { numero, accion: 'parcial', jornada: guardarJornadaParcial(estado[numero - 1], puntuaciones, plantilla), discrepancias: [] };
+    } catch (e) {
+      return { numero, accion: 'error', error: e.message, discrepancias: [] };
+    }
+  })
+  : planificarImportacion(importadas, estado, plantilla, regla);
 const fallos = plan.filter((p) => p.accion === 'error' || p.discrepancias.length > 0);
 if (fallos.length) {
   throw new Error(`Se detiene: ${fallos.map((p) => (p.accion === 'error' ? `J${p.numero}: ${p.error}`
@@ -79,6 +90,10 @@ const numeros = plan.map((p) => p.numero);
 const esperadoPen = plan.map((p) => ({ numero: p.numero, pen: Object.fromEntries(p.jornada.penalizaciones.map((x) => [x.participanteId, x.importeCent])) }));
 const esperadoPuntos = plan.map((p) => ({ numero: p.numero, pts: p.jornada.puntuaciones.map((x) => ({ id: x.participanteId, puntos: Number(x.puntos), sn: x.saldoNegativo === true })) }));
 const llamadas = plan.map((p) => {
+  if (p.accion === 'parcial') {
+    const a = argumentosJornadaParcial(p.jornada);
+    return `perform public.guardar_jornada_parcial(${lit(a.p_temporada)}, ${a.p_numero}::smallint, ${jsonLit(a.p_puntuaciones)});`;
+  }
   if (p.accion === 'puntos-historicos') {
     const a = argumentosPuntosHistoricos(p.jornada);
     return `perform public.anadir_puntos_historicos(${lit(a.p_temporada)}, ${a.p_numero}::smallint, ${jsonLit(a.p_puntuaciones)});`;
@@ -88,7 +103,7 @@ const llamadas = plan.map((p) => {
 });
 const historicoEsperado = fx.jornadas.map((d) => ({ numero: d.numero, pen: Object.fromEntries(d.penalizaciones.map((p) => [p.participanteId, eurosACentimos(p.importe)])) }));
 const marca = {
-  canal: 'claude-mcp', modo, jornadas: numeros, corregir, aprobacion,
+  canal: 'claude-mcp', modo, jornadas: numeros, corregir, parcial, aprobacion,
   nota: 'Escritura vía conector de Supabase con claims del administrador (A20); misma ruta RPC que el panel.',
 };
 
@@ -122,7 +137,8 @@ begin
                            where p.temporada_id = ${lit(temporada)} and j.origen = 'historico') <> ${fx.jornadas.reduce((a, d) => a + d.penalizaciones.length, 0)} then
     raise exception 'ABORTADO: el histórico de penalizaciones no coincide con el fixture (%)', coalesce(v_dif, 'número de filas');
   end if;
-  ${corregir ? '-- --corregir: se permite sustituir puntos ya guardados.' : `if exists (select 1 from public.puntuaciones where temporada_id = ${lit(temporada)} and jornada = any(array[${numeros.join(',')}])) then
+  ${corregir ? '-- --corregir: se permite sustituir puntos ya guardados.' : `if exists (select 1 from public.puntuaciones p where p.temporada_id = ${lit(temporada)} and p.jornada = any(array[${numeros.join(',')}])
+               ${parcial ? '' : `and not exists (select 1 from public.jornadas j where j.temporada_id = p.temporada_id and j.numero = p.jornada and j.estado = 'parcial')`}) then
     raise exception 'ABORTADO: alguna de las jornadas ${numeros.map((n) => `J${n}`).join(', ')} ya tiene puntos (usa --corregir solo con aprobación)';
   end if;`}
   ${plan.filter((p) => p.accion !== 'puntos-historicos').map((p) => `if exists (select 1 from public.jornadas where temporada_id = ${lit(temporada)} and numero = ${p.numero} and origen = 'historico') then
@@ -158,6 +174,10 @@ begin
            where temporada_id = ${lit(temporada)} and jornada = e.numero) <> e.pen
       or (select count(*) from public.puntuaciones where temporada_id = ${lit(temporada)} and jornada = e.numero) <> ${plantilla.length};
   if v_dif is not null then raise exception 'REVERTIDO: penalizaciones o número de puntuaciones inesperados en %', v_dif; end if;
+  select string_agg(format('J%s', numero), ', ') into v_dif from public.jornadas
+   where temporada_id = ${lit(temporada)} and numero = any(array[${numeros.join(',')}])
+     and estado <> case when numero = any(array[${plan.filter((p) => p.accion === 'parcial').map((p) => p.numero).join(',') || 'null'}]::int[]) then 'parcial' else 'publicada' end;
+  if v_dif is not null then raise exception 'REVERTIDO: estado inesperado en %', v_dif; end if;
 
   r := r || jsonb_build_object(
     'jornadas', ${jsonLit(numeros)},

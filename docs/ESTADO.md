@@ -56,6 +56,10 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   motor y con un cálculo independiente: 0 discrepancias con las 61 penalizaciones; acumulados de penalización
   idénticos (209,95 €). Simulación completa en `mister158` con las RPC del panel (revertida, 0 filas residuales).
 
+- **Jornadas parciales (D13), 11/12/2026:** aprobadas por Mario. Migración `20261211200000_jornadas_parciales`
+  preparada y probada (pgTAP 07, Playwright, integración); **pendiente de autorización para aplicarla en remoto**.
+  Después: J23 parcial con la captura de Mario (simulación, vista previa y aprobación).
+
 ## Siguiente paso propuesto
 0. **J1–J15 cargadas (11/12/2026 19:21 UTC, autorización de Mario):** `operar-jornadas.js --modo aplicar` en
    `mister158`. Verificado (lectura como anon): 180 puntuaciones, 61 penalizaciones y 209,95 € intactos, acumulados de

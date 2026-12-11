@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (jornadas parciales, D13)
+- Migración `jornadas_parciales`: estado `parcial`, RPC `guardar_jornada_parcial` y disparador de coherencia; pgTAP 07.
+- Motor: `guardarJornadaParcial`, `tienePuntosParciales`, `ESTADO`; la general suma parciales y lo indica; el cierre
+  se bloquea con parciales. Pruebas unitarias con varias parciales a la vez.
+- Web: etiqueta «Parcial» en Jornadas e Inicio, detalle provisional sin penalizaciones y aviso «Incluye Jxx
+  provisional» en la general. Panel: guardar, actualizar y finalizar parciales. `operar-jornadas.js --parcial`.
+- Pruebas Playwright (web y panel) e integración del procedimiento con parciales simultáneas.
+
 ### Añadido (procedimiento semanal, A20)
 - `docs/PROCEDIMIENTO-SEMANAL.md`: equivalencias Mister → MISTER 158, extracción desde capturas, saldo negativo,
   jornadas pendientes, vista previa, aprobación, publicación, seguridad y errores.

@@ -26,7 +26,10 @@ El panel sigue siendo la alternativa completa:
    negativo, no puntúa», escribe sus puntos y marca la casilla **SN**: queda último a efectos de penalizaciones (D11).
 3. Mientras escribes ves la posición y la penalización de cada uno y el total de la jornada.
 4. **Publicar jornada**. La web pública se actualiza al momento (clasificaciones y estadísticas).
-5. Para corregir una jornada ya publicada, elígela en la tira de números y pulsa **Guardar cambios**: el panel pide
+5. **Jornada parcial (D13):** con partidos adelantados, **Guardar como parcial** registra puntos provisionales (cuentan
+   en la general, sin penalizaciones). **Actualizar parcial** los corrige y **Finalizar jornada** publica los
+   definitivos, que sustituyen a los provisionales.
+6. Para corregir una jornada ya publicada, elígela en la tira de números y pulsa **Guardar cambios**: el panel pide
    confirmación antes de sustituir los resultados.
 
 ## 3. Cargar los puntos de J1–J15 de una vez

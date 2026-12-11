@@ -115,6 +115,37 @@ test('con puntos: la clasificación deportiva pasa a primer plano y cada jornada
   await expect(page.locator('.ranking-puntos li')).toHaveCount(5);
 });
 
+test('jornadas parciales (D13): J23 y J30 a la vez, etiqueta «Parcial», aviso provisional y bote intacto', async ({ page }) => {
+  // Puntos SINTÉTICOS solo para esta prueba de interfaz.
+  const ids = FIXTURE.participantes.map((p) => p.id);
+  const p15 = Object.fromEntries(ids.map((id, i) => [id, 60 - i * 3]));
+  const p23 = Object.fromEntries(ids.map((id, i) => [id, i === ids.length - 1 ? 100 : 10]));
+  const p30 = Object.fromEntries(ids.map((id) => [id, 1]));
+  await preparar(page, { filas: filasDesdeFixture(FIXTURE, { puntosSinteticos: { 15: p15, 23: p23, 30: p30 }, parciales: [23, 30] }) });
+  await ir(page, 'clasificacion');
+  await expect(page.locator('.aviso-parcial')).toHaveText('Incluye J23 y J30 provisionales');
+  // Los puntos parciales cuentan en la general: el último de la plantilla pasa a liderar.
+  await expect(page.locator('.ranking-puntos li').first()).toContainText(FIXTURE.participantes.at(-1).nombre);
+  await page.getByRole('tab', { name: 'Penalizaciones' }).click();
+  await expect(page.locator('.importe-grande')).toHaveText('209,95 €');
+  await ir(page, 'jornadas');
+  await expect(page.locator('.jornada-casilla.parcial')).toHaveCount(2);
+  await expect(page.locator('.jornada-casilla').nth(22)).toContainText('Parcial');
+  await expect(page.locator('.jornada-casilla').nth(22).locator('.ic-xs')).toHaveCount(0); // sin trofeo de ganador
+  await expect(page.getByRole('heading', { name: 'Jornadas' }).locator('..')).toContainText('15 de 38');
+  await ir(page, 'jornada-23');
+  await expect(page.locator('.chip-parcial')).toBeVisible();
+  await expect(page.locator('.aviso-parcial')).toContainText('provisionales');
+  await expect(page.locator('.ranking-puntos li')).toHaveCount(12);
+  await expect(page.getByRole('heading', { name: 'Penalizaciones' })).toHaveCount(0);
+  await ir(page, 'inicio');
+  await expect(page.locator('.tira li.parcial')).toHaveCount(2);
+  await expect(page.locator('.hero-importe')).toHaveText('209,95 €');
+  await expect(page.locator('.tarjeta-destacada .aviso-parcial')).toBeVisible();
+  await ir(page, 'estadisticas');
+  await expect(page.locator('main')).toContainText('15 jornadas jugadas');
+});
+
 test('si Supabase falla se muestra un aviso, nunca datos inventados', async ({ page }) => {
   await preparar(page, { fallo: 503 });
   await page.goto('./#inicio');
