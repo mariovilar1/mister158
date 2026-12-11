@@ -36,14 +36,16 @@
 Remoto con la temporada 2026/27 cargada (J1–J15 sin puntos). Mario aún no tiene factor TOTP, así que no puede
 escribir desde la API hasta el panel de administración.
 
-- **Fase 4 (PR #6, pendiente de revisión):** diseño aprobado por Mario con correcciones (D10). Web pública definitiva en
+- **Fase 4 (PR #6, fusionado; Pages activado por Mario el 11/12/2026):** diseño aprobado por Mario con correcciones (D10). Web pública definitiva en
   `app/` leyendo Supabase (A16), pruebas Playwright y lectura real en la CI, despliegue en Pages preparado (A17).
   Cobertura de las 33 funcionalidades en `docs/PROTOTIPO.md`.
 
 ## Siguiente paso propuesto
-1. **Fase 4:** revisar y fusionar el PR #6. Antes del primer despliegue, Mario activa *Settings → Pages → Build and
-   deployment → Source: GitHub Actions*. Después, borrar la vista previa temporal del prototipo (con su confirmación).
-2. **Fase 5:** panel de administración con alta de TOTP, verificación y recuperación de acceso.
+1. **Fase 5 (PR #7):** panel de administración (A18). Tras fusionar: aplicar la migración
+   `20261211143000_panel_administracion` en remoto (con autorización de Mario), configurar su TOTP y cargar J1–J15
+   (`docs/ADMINISTRACION.md`).
+2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).
+3. **Fase 6:** cierre de temporada y pagos en la práctica; **fase 7:** operación (copias).
 
 ## Decisiones pendientes
 - **D2:** desempate de la clasificación general.

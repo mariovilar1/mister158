@@ -55,6 +55,7 @@ Flujo: rama de trabajo → pull request → CI en verde → fusión en `main` (p
 - [Especificación](docs/ESPECIFICACION.md)
 - [Reglamento](docs/REGLAMENTO.md)
 - [Decisiones](docs/DECISIONES.md)
+- [Panel de administración](docs/ADMINISTRACION.md)
 - [Estado y siguientes pasos](docs/ESTADO.md)
 - [Registro de cambios](CHANGELOG.md)
 - Normas para agentes: [AGENTS.md](AGENTS.md) y [CLAUDE.md](CLAUDE.md)
