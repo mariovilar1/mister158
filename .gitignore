@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+*.local
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+Thumbs.db
