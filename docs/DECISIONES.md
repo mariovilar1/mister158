@@ -127,3 +127,12 @@ líder único. El trigger asigna `campeon_id`; no se puede fijar a mano. Reabrir
 - **Auditoría:** la carga se registra en `private.auditoria` con rol `postgres` y sin usuario.
 - **Pruebas 01–03:** parten de un esquema vacío retirando los datos reales dentro de su transacción (con `ROLLBACK`
   final); la 04 verifica los datos reales sin tocarlos de forma permanente.
+- **Versión remota:** `apply_migration` registró la versión `20261211131144`; el archivo se renombró para coincidir
+  (texto idéntico, md5 `b9eead8ae61e68f1747185c3ed5a2d27`).
+- **Puntos desconocidos:** la columna `puntos` es `NOT NULL`; lo desconocido es la **ausencia de fila** (regla del
+  proyecto), que al leer con `LEFT JOIN` o en el motor (`puntuaciones: null`) aparece como NULL. Nunca un cero.
+
+### A14 — Orden de triggers y RLS
+En PostgreSQL los triggers `BEFORE` se ejecutan antes de comprobar el `WITH CHECK` de RLS. Por eso algunas escrituras
+no autorizadas se rechazan con `P0001` (regla de negocio) en vez de `42501` (permiso). En ambos casos se rechazan; las
+pruebas de permisos usan operaciones sin triggers bloqueantes para comprobar específicamente RLS.
