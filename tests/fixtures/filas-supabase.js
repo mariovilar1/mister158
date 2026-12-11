@@ -13,7 +13,8 @@ export function filasDesdeFixture(fx, { puntosSinteticos = {} } = {}) {
   const t = fx.temporada;
   const publicadas = new Set(fx.jornadas.map((j) => j.numero));
   return {
-    temporada: [{ id: t.id, nombre: t.nombre, jornadas_total: t.jornadasTotal, estado: t.estado, campeon_id: t.campeonId }],
+    temporada: [{ id: t.id, nombre: t.nombre, jornadas_total: t.jornadasTotal, estado: t.estado, campeon_id: t.campeonId, regla_id: 'v1-cola-5-4-3-2-redondeo-abajo-0,05', redondeo_multiplo_cent: 5 }],
+    tramos: [500, 400, 300, 200].map((importe_cent, i) => ({ posicion_desde_cola: i + 1, importe_cent })),
     plantilla: fx.participantes.map((p) => ({
       participante_id: p.id, alias: null, activo: true, participantes: { nombre: p.nombre, iniciales: inicialesDe(p.nombre) },
     })),
@@ -43,6 +44,10 @@ export function responderConsulta(filas, rutaYQuery) {
     [CONSULTAS.puntuaciones(id)]: filas.puntuaciones,
     [CONSULTAS.penalizaciones(id)]: filas.penalizaciones,
     [CONSULTAS.pagos(id)]: filas.pagos,
+    [CONSULTAS.tramos(id)]: filas.tramos,
+    [CONSULTAS.pagosDetalle(id)]: filas.pagos.map((p, i) => ({ id: i + 1, participante_id: p.participante_id, importe_cent: p.importe_cent, fecha: '2027-06-01' })),
+    [CONSULTAS.temporadas]: filas.temporada.map(({ id: tid, nombre, estado }) => ({ id: tid, nombre, estado })),
+    [CONSULTAS.participantes]: filas.plantilla.map((f) => ({ id: f.participante_id, nombre: f.participantes.nombre, iniciales: f.participantes.iniciales })),
   };
   return { tabla, cuerpo: mapa[decodeURIComponent(rutaYQuery)] ?? null };
 }

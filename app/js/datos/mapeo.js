@@ -14,7 +14,7 @@ export function argumentosPublicarJornada(jornada, detallePenalizaciones = jorna
     p_puntuaciones: jornada.puntuaciones.map((p) => ({
       participante_id: p.participanteId,
       // Texto decimal exacto: evita que JSON/float altere el valor en tránsito.
-      puntos: (puntosACentesimas(p.puntos) / 100).toFixed(2),
+      puntos: puntosATexto(p.puntos),
     })),
     p_penalizaciones: detallePenalizaciones.map((p) => ({
       participante_id: p.participanteId,
@@ -78,4 +78,21 @@ export function jornadasDesdeFilas(filasJornadas, filasPuntuaciones, filasPenali
  */
 export function inicialesDe(nombre) {
   return nombre.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+}
+
+/** Puntos como texto decimal exacto con 2 decimales a partir de centésimas (sin aritmética float). */
+export function puntosATexto(puntos) {
+  const c = puntosACentesimas(puntos);
+  const abs = Math.abs(c);
+  return `${c < 0 ? '-' : ''}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
+}
+
+/** Parámetros de public.anadir_puntos_historicos (las penalizaciones históricas no se envían: no cambian). */
+export function argumentosPuntosHistoricos(jornada) {
+  if (jornada.origen !== 'historico') throw new Error('Solo para jornadas históricas');
+  return {
+    p_temporada: jornada.temporadaId,
+    p_numero: jornada.numero,
+    p_puntuaciones: jornada.puntuaciones.map((p) => ({ participante_id: p.participanteId, puntos: puntosATexto(p.puntos) })),
+  };
 }

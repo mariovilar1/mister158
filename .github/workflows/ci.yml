@@ -98,3 +98,28 @@ jobs:
           node-version: 22
       - name: Consultas de la web contra el proyecto real y RLS para anon
         run: node scripts/comprobar-supabase.js
+
+  integracion-panel:
+    name: Integración del panel (Auth + TOTP + RLS, Supabase local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_CLI: supabase@3.6.0
+      SUPABASE_TELEMETRY_DISABLED: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Arrancar Supabase local (base de datos, Auth y API) con las migraciones
+        run: npx --yes "$SUPABASE_CLI" start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,supavisor,postgres-meta,mailpit
+      - name: Datos de conexión de la pila local (claves efímeras, solo de este runner)
+        run: npx --yes "$SUPABASE_CLI" status -o json > "$RUNNER_TEMP/supabase-local.json"
+      - name: Login, alta y verificación de TOTP, permisos, jornadas, histórico, auditoría y cierre de sesión
+        run: node scripts/prueba-integracion-admin.js "$RUNNER_TEMP/supabase-local.json"
+      - name: Parar Supabase
+        if: always()
+        run: npx --yes "$SUPABASE_CLI" stop --no-backup

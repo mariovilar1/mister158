@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (fase 5)
+- Panel de administración en `#admin`: acceso con contraseña y TOTP (alta con QR, verificación, segundo dispositivo),
+  cierre y caducidad de sesión; editor de jornadas con vista previa y confirmación al editar; importación masiva
+  desde Excel/CSV con discrepancias del histórico; participantes, desactivación (D8), cierre (D2), nueva temporada,
+  pagos, exportación JSON/CSV y auditoría.
+- Migración `20261211143000_panel_administracion` y prueba pgTAP 05.
+- Pruebas: unitarias de importación y Auth, Playwright del panel con Supabase simulado y prueba de integración real
+  contra Supabase local en la CI (`scripts/prueba-integracion-admin.js`).
+- `docs/ADMINISTRACION.md`: configuración del TOTP, carga de puntos y recuperación del acceso.
+
 ### Añadido (fase 4, versión definitiva)
 - Lectura de Supabase por REST con la clave publicable (`app/js/datos/fuente-supabase.js`) y su host en la CSP.
 - Pruebas Playwright (`tests/e2e/`) en la CI y comprobación de lectura real de Supabase (`scripts/comprobar-supabase.js`).

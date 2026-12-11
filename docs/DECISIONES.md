@@ -194,3 +194,25 @@ correcciones, y autoriza el desarrollo definitivo de la fase 4:
   J1–J15 idéntico al fixture, escritura anónima rechazada (401/403, con un cuerpo inválido a propósito) y esquema
   `private` inaccesible.
 - **GitHub Pages:** `pages.yml` publica solo `app/` tras una CI verde de `main` (`workflow_run`), o a mano desde `main`.
+
+### A18 — Panel de administración (fase 5, 11/12/2026)
+- **Mismo sitio, carga diferida:** el panel vive en `#admin` y su código (`app/js/admin/`) solo se descarga al
+  entrar. Sin servidor propio: Pages + Supabase.
+- **Auth por REST sin `supabase-js`:** cliente mínimo de GoTrue (`admin/auth.js`): contraseña, alta/verificación TOTP,
+  renovación y cierre. Motivo: sin dependencias de ejecución, CSP intacta y código auditable. Lo cubren pruebas
+  unitarias y una prueba de integración real contra Supabase local en la CI.
+- **Sesión:** tokens en `sessionStorage` (se pierde al cerrar la pestaña); nunca la contraseña. Renovación 60 s antes
+  de caducar; si falla, la sesión se da por caducada y se pide entrar de nuevo.
+- **MFA obligatorio para escribir:** lo impone la base de datos (`private.es_admin()` exige `aal2`); el panel lleva a
+  la pantalla de código o de alta si la sesión es `aal1`.
+- **Escrituras verificadas:** un `UPDATE`/`DELETE` que RLS filtra devuelve 0 filas sin error; el panel lo trata como
+  fallo (`return=representation`), nunca como guardado.
+- **Funciones nuevas** (migración `20261211143000_panel_administracion`): `es_administrador()`, `leer_auditoria()`
+  (lee `private.auditoria` a través de una función `SECURITY DEFINER` en `private` que exige admin con MFA; en
+  `public` sigue sin haber ninguna `SECURITY DEFINER`) y `crear_temporada()` (atómica, solo con la anterior cerrada).
+- **Importación masiva:** pegar desde Excel o CSV (`dominio/importacion.js`). Celda vacía = dato que falta; una
+  jornada incompleta no se guarda. En las históricas se guardan los puntos y se conservan las penalizaciones (D3),
+  mostrando discrepancias.
+- **Recuperación de acceso:** desde el panel de Supabase (contraseña y factores), no desde la web: evita un canal de
+  recuperación atacable. Se recomienda un segundo dispositivo TOTP de respaldo.
+- **Tras publicar** el editor pasa a la siguiente jornada pendiente (la operación más frecuente).
