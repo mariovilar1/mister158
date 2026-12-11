@@ -15,7 +15,7 @@ import { validarPuntuacionesCompletas } from './puntuaciones.js';
  * @typedef {{
  *   temporadaId: string,
  *   numero: number,
- *   estado: 'pendiente' | 'publicada',
+ *   estado: 'pendiente' | 'parcial' | 'publicada',
  *   origen: 'historico' | 'calculado' | null,
  *   puntuaciones: import('./puntuaciones.js').Puntuacion[] | null,
  *   penalizaciones: ImportePenalizacion[],
@@ -28,6 +28,12 @@ const soloPuntuacion = ({ participanteId, puntos, saldoNegativo }) =>
   (saldoNegativo === true ? { participanteId, puntos, saldoNegativo: true } : { participanteId, puntos });
 
 export const ORIGEN = Object.freeze({ HISTORICO: 'historico', CALCULADO: 'calculado' });
+
+/**
+ * Estados de una jornada (D13). `publicada` es la jornada finalizada.
+ * Parcial: puntos provisionales que cuentan en la clasificación general, sin penalizaciones ni efecto económico.
+ */
+export const ESTADO = Object.freeze({ PENDIENTE: 'pendiente', PARCIAL: 'parcial', PUBLICADA: 'publicada' });
 
 /** Jornada vacía, sin puntos ni penalizaciones. */
 export function jornadaPendiente(temporadaId, numero) {
@@ -126,7 +132,34 @@ export function anadirPuntosAJornadaHistorica(jornada, puntuaciones, plantilla, 
   };
 }
 
-/** true si la jornada está publicada y tiene puntos de todos. */
+/** true si la jornada está publicada (finalizada) y tiene puntos de todos. */
 export function tienePuntos(jornada) {
-  return jornada.estado === 'publicada' && Array.isArray(jornada.puntuaciones) && jornada.puntuaciones.length > 0;
+  return jornada.estado === ESTADO.PUBLICADA && Array.isArray(jornada.puntuaciones) && jornada.puntuaciones.length > 0;
+}
+
+/** true si la jornada es parcial (D13) y tiene puntos provisionales. */
+export function tienePuntosParciales(jornada) {
+  return jornada.estado === ESTADO.PARCIAL && Array.isArray(jornada.puntuaciones) && jornada.puntuaciones.length > 0;
+}
+
+/**
+ * Guarda (o corrige) los puntos provisionales de una jornada no finalizada (D13).
+ * Sin penalizaciones: no se calculan hasta que la jornada finaliza (publicarJornada sustituye estos puntos).
+ * @param {Jornada} jornada pendiente o parcial, nunca histórica ni publicada
+ * @param {import('./puntuaciones.js').Puntuacion[]} puntuaciones de toda la plantilla
+ * @param {string[]} plantilla
+ * @returns {Jornada}
+ */
+export function guardarJornadaParcial(jornada, puntuaciones, plantilla) {
+  if (jornada.origen === ORIGEN.HISTORICO) throw new Error(`J${jornada.numero} es histórica: no puede ser parcial (D3)`);
+  if (jornada.estado === ESTADO.PUBLICADA) throw new Error(`J${jornada.numero} ya está finalizada: no puede volver a parcial`);
+  const validas = validarPuntuacionesCompletas(puntuaciones, plantilla);
+  return {
+    ...jornada,
+    estado: ESTADO.PARCIAL,
+    origen: null,
+    puntuaciones: validas.map(soloPuntuacion),
+    penalizaciones: [],
+    reglaId: null,
+  };
 }

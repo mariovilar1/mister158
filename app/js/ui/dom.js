@@ -78,6 +78,20 @@ export function enlaceParticipante(m, id, tam = 's') {
 /** Puntos sin decimales innecesarios (D7). */
 export const puntos = (valor) => formatearPuntos(puntosACentesimas(valor));
 
+/** Lista legible de jornadas: «J23» o «J23 y J30». */
+const listaJornadas = (nums) => {
+  const t = nums.map((n) => `J${n}`);
+  return t.length > 1 ? `${t.slice(0, -1).join(', ')} y ${t.at(-1)}` : t[0];
+};
+
+/** Aviso de puntos provisionales en la general (D13). null si no hay jornadas parciales. */
+export function avisoProvisional(m) {
+  const nums = m.general.jornadasParciales ?? [];
+  if (!nums.length) return null;
+  return h('p', { class: 'aviso aviso-parcial', role: 'note' }, icono('hourglass', 'ic ic-s'),
+    h('span', null, `Incluye ${listaJornadas(nums)} ${nums.length > 1 ? 'provisionales' : 'provisional'}`));
+}
+
 /** Ranking por puntos de la clasificación general (posición, persona, puntos, diferencia). */
 export function rankingPuntos(m, limite = Infinity) {
   return h('ol', { class: 'ranking ranking-puntos' }, m.general.filas.slice(0, limite).map((f) => h('li', null,

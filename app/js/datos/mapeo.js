@@ -90,6 +90,18 @@ export function puntosATexto(puntos) {
   return `${c < 0 ? '-' : ''}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
 }
 
+/** Parámetros de public.guardar_jornada_parcial (D13): solo puntos, sin penalizaciones. */
+export function argumentosJornadaParcial(jornada) {
+  if (jornada.estado !== 'parcial') throw new Error('Solo para jornadas parciales');
+  return {
+    p_temporada: jornada.temporadaId,
+    p_numero: jornada.numero,
+    p_puntuaciones: jornada.puntuaciones.map((p) => ({
+      participante_id: p.participanteId, puntos: puntosATexto(p.puntos), saldo_negativo: p.saldoNegativo === true,
+    })),
+  };
+}
+
 /** Parámetros de public.anadir_puntos_historicos (las penalizaciones históricas no se envían: no cambian). */
 export function argumentosPuntosHistoricos(jornada) {
   if (jornada.origen !== 'historico') throw new Error('Solo para jornadas históricas');

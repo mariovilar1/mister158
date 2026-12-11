@@ -18,12 +18,18 @@ Notas:
 - Si la sesión caduca, el panel lo indica y pide entrar de nuevo. No se guarda nada a medias.
 
 ## 2. Introducir resultados (operación habitual)
+Vía habitual desde el 11/12/2026: enviar la captura a Claude y aprobar la vista previa (`docs/PROCEDIMIENTO-SEMANAL.md`).
+El panel sigue siendo la alternativa completa:
+
 1. **Jornadas** abre directamente la próxima jornada pendiente.
 2. Escribe los puntos de los 12 (admite decimales con coma: `38,5`; negativos: `-3`). Si Mister indica «Saldo
    negativo, no puntúa», escribe sus puntos y marca la casilla **SN**: queda último a efectos de penalizaciones (D11).
 3. Mientras escribes ves la posición y la penalización de cada uno y el total de la jornada.
 4. **Publicar jornada**. La web pública se actualiza al momento (clasificaciones y estadísticas).
-5. Para corregir una jornada ya publicada, elígela en la tira de números y pulsa **Guardar cambios**: el panel pide
+5. **Jornada parcial (D13):** con partidos adelantados, **Guardar como parcial** registra puntos provisionales (cuentan
+   en la general, sin penalizaciones). **Actualizar parcial** los corrige y **Finalizar jornada** publica los
+   definitivos, que sustituyen a los provisionales.
+6. Para corregir una jornada ya publicada, elígela en la tira de números y pulsa **Guardar cambios**: el panel pide
    confirmación antes de sustituir los resultados.
 
 ## 3. Cargar los puntos de J1–J15 de una vez

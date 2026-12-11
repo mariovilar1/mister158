@@ -9,6 +9,7 @@ export const MOTIVO_BLOQUEO = Object.freeze({
   YA_CERRADA: 'temporada_ya_cerrada',
   JORNADAS_PENDIENTES: 'jornadas_pendientes',
   JORNADAS_SIN_PUNTOS: 'jornadas_sin_puntos',
+  JORNADAS_PARCIALES: 'jornadas_parciales',
   EMPATE_EN_CABEZA: 'empate_en_cabeza',
 });
 
@@ -39,6 +40,9 @@ export function validarCierre(temporada, jornadas, plantilla) {
   for (let n = 1; n <= temporada.jornadasTotal; n++) if (!publicadas.has(n)) pendientes.push(n);
   if (pendientes.length > 0) motivos.push(MOTIVO_BLOQUEO.JORNADAS_PENDIENTES);
 
+  // D13: con jornadas parciales no se cierra (aunque la base de datos ya lo impide por no estar publicadas).
+  const parciales = propias.filter((j) => j.estado === 'parcial').map((j) => j.numero).sort((a, b) => a - b);
+  if (parciales.length > 0) motivos.push(MOTIVO_BLOQUEO.JORNADAS_PARCIALES);
   const general = clasificacionGeneral(propias, plantilla);
   if (general.sinDatos || general.jornadasSinPuntos.length > 0) motivos.push(MOTIVO_BLOQUEO.JORNADAS_SIN_PUNTOS);
   if (general.empateEnCabeza) motivos.push(MOTIVO_BLOQUEO.EMPATE_EN_CABEZA);
@@ -48,6 +52,7 @@ export function validarCierre(temporada, jornadas, plantilla) {
     motivos,
     jornadasPendientes: pendientes,
     jornadasSinPuntos: general.jornadasSinPuntos,
+    jornadasParciales: parciales,
     empatadosEnCabeza: general.empateEnCabeza ? general.lideres : [],
     campeonId: motivos.length === 0 ? general.lideres[0] : null,
   };

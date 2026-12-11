@@ -22,4 +22,6 @@ for t in "$RAIZ"/supabase/tests/database/*.test.sql; do
   echo "   ok: $(echo "$salida" | grep -c "^ok")"
   echo "$salida" | grep -q "^not ok" && fallos=1
 done
+echo "== procedimiento semanal (A20)"
+"$RAIZ/scripts/prueba-operar-jornadas.sh" "host=/tmp port=54399 user=postgres dbname=postgres" || fallos=1
 exit $fallos

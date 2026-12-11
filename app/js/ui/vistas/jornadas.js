@@ -14,16 +14,18 @@ export function vistaJornadas(m) {
     cabecera('Jornadas', `${m.publicadas} de ${m.temporada.jornadasTotal} jugadas`),
     h('ol', { class: 'jornadas-rejilla' }, m.jornadas.map((j) => {
       const pub = j.estado === 'publicada';
+      const parcial = j.estado === 'parcial'; // D13: sin ganador ni penalizaciones hasta finalizar
       const gan = pub ? ganadores(m, j.numero) : null;
       const textoGan = gan ? (gan.length === 1 ? m.nombre(gan[0]) : 'Empate') : null;
       return h('li', null, h('a', {
         href: `#jornada-${j.numero}`,
-        class: `jornada-casilla ${pub ? 'hecha' : ''} ${j.numero === siguiente ? 'siguiente' : ''}`,
-        'aria-label': `Jornada ${j.numero}, ${pub ? (textoGan ? `ganador: ${gan.map((id) => m.nombre(id)).join(', ')}` : 'jugada') : j.numero === siguiente ? 'próxima' : 'pendiente'}`,
+        class: `jornada-casilla ${pub ? 'hecha' : ''} ${parcial ? 'parcial' : ''} ${!pub && !parcial && j.numero === siguiente ? 'siguiente' : ''}`,
+        'aria-label': `Jornada ${j.numero}, ${pub ? (textoGan ? `ganador: ${gan.map((id) => m.nombre(id)).join(', ')}` : 'jugada') : parcial ? 'parcial, puntos provisionales' : j.numero === siguiente ? 'próxima' : 'pendiente'}`,
       },
       h('span', { class: 'jc-num' }, `J${j.numero}`),
       gan ? h('span', { class: 'jc-dato' }, icono('trophy', 'ic ic-xs'), textoGan)
-        : j.numero === siguiente ? h('span', { class: 'jc-dato' }, 'Próxima') : null));
+        : parcial ? h('span', { class: 'jc-dato' }, chip('Parcial', 'chip-parcial'))
+          : j.numero === siguiente ? h('span', { class: 'jc-dato' }, 'Próxima') : null));
     })));
 }
 
@@ -60,6 +62,15 @@ export function vistaJornada(m, numero) {
     numero > 1 ? h('a', { class: 'boton-icono', href: `#jornada-${numero - 1}`, 'aria-label': `Jornada ${numero - 1}` }, icono('chevron-left')) : h('span'),
     numero < total ? h('a', { class: 'boton-icono', href: `#jornada-${numero + 1}`, 'aria-label': `Jornada ${numero + 1}` }, icono('chevron-right')) : h('span'));
   const pub = j.estado === 'publicada';
+  if (j.estado === 'parcial') {
+    return h('section', { class: 'vista' },
+      cabecera(`Jornada ${numero}`, null, nav),
+      h('section', { class: 'tarjeta' },
+        h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Puntos'), chip('Parcial', 'chip-parcial')),
+        h('p', { class: 'aviso aviso-parcial', role: 'note' }, icono('hourglass', 'ic ic-s'),
+          h('span', null, 'Puntuaciones provisionales. Sin penalizaciones hasta que finalice la jornada.')),
+        puntosJornada(m, j)));
+  }
   // Aviso solo si es real: con alguien desactivado no se publican jornadas nuevas (D8).
   const bloqueada = !pub && m.participantes.some((p) => p.activo === false);
   return h('section', { class: 'vista' },

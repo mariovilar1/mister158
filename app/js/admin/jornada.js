@@ -7,9 +7,9 @@ import { h, icono, avatar, euros, chip } from '../ui/dom.js';
 import { aviso, confirmar, ejecutar } from './ui.js';
 import {
   puntosACentesimas, formatearPuntos, calcularPenalizaciones, publicarJornada, anadirPuntosAJornadaHistorica,
-  clasificacionJornada, ORIGEN,
+  clasificacionJornada, guardarJornadaParcial, ORIGEN,
 } from '../dominio/index.js';
-import { argumentosPublicarJornada, argumentosPuntosHistoricos } from '../datos/mapeo.js';
+import { argumentosPublicarJornada, argumentosPuntosHistoricos, argumentosJornadaParcial } from '../datos/mapeo.js';
 
 /** Próxima jornada a rellenar: la primera pendiente o, si no hay, la última. */
 export function jornadaPorDefecto(m) {
@@ -19,16 +19,17 @@ export function jornadaPorDefecto(m) {
 function selector(m, actual) {
   return h('nav', { class: 'selector-jornadas', 'aria-label': 'Elegir jornada' }, m.jornadas.map((j) => {
     const conPuntos = Array.isArray(j.puntuaciones) && j.puntuaciones.length > 0;
-    const clase = j.estado !== 'publicada' ? 'pendiente' : conPuntos ? 'completa' : 'sin-puntos';
+    const clase = j.estado === 'parcial' ? 'parcial' : j.estado !== 'publicada' ? 'pendiente' : conPuntos ? 'completa' : 'sin-puntos';
     return h('a', {
       href: `#admin-jornada-${j.numero}`, class: `sj ${clase}`, 'aria-current': j.numero === actual ? 'page' : null,
-      title: j.estado !== 'publicada' ? 'Pendiente' : conPuntos ? 'Con puntos' : 'Sin puntos',
+      title: j.estado === 'parcial' ? 'Parcial' : j.estado !== 'publicada' ? 'Pendiente' : conPuntos ? 'Con puntos' : 'Sin puntos',
     }, String(j.numero));
   }));
 }
 
 function estadoJornada(j) {
   if (j.origen === ORIGEN.HISTORICO) return chip('Histórica', 'chip-lima');
+  if (j.estado === 'parcial') return chip('Parcial', 'chip-parcial');
   return j.estado === 'publicada' ? chip('Publicada', 'chip-lima') : chip('Pendiente');
 }
 
@@ -62,10 +63,15 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
 
   const resumen = h('div', { class: 'editor-resumen', 'aria-live': 'polite' });
   const boton = h('button', { type: 'submit', class: 'boton' });
+  // D13: puntos provisionales (sin penalizaciones) en jornadas no finalizadas.
+  const admiteParcial = !historica && j.estado !== 'publicada';
+  const botonParcial = admiteParcial ? h('button', { type: 'button', class: 'boton boton-sec' }) : null;
   let calculo = null;
+  let ultimas = null;
 
   const recalcular = () => {
     calculo = null;
+    ultimas = null;
     const puntuaciones = [];
     let completas = true;
     for (const [id, f] of filas) {
@@ -80,8 +86,11 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
     if (!completas) {
       resumen.replaceChildren(h('p', { class: 'tenue' }, `${puntuaciones.length} de ${filas.size} con puntos`));
       boton.disabled = true;
+      if (botonParcial) botonParcial.disabled = true;
       return;
     }
+    ultimas = puntuaciones;
+    if (botonParcial) botonParcial.disabled = cerrada;
     try {
       if (historica) {
         const r = anadirPuntosAJornadaHistorica(j, puntuaciones, m.plantilla, m.regla);
@@ -119,10 +128,28 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
     boton.disabled = cerrada;
   };
 
+  const guardarParcial = async () => {
+    if (!ultimas) return;
+    let parcial;
+    try { parcial = guardarJornadaParcial(j, ultimas, m.plantilla); } catch (e) { salida.replaceChildren(aviso('error', e.message)); return; }
+    if (j.estado === 'parcial' && !(await confirmar({
+      titulo: `Actualizar J${numero} parcial`, texto: 'Se sustituyen los puntos provisionales. No se generan penalizaciones.', aceptar: 'Actualizar',
+    }))) return;
+    await ejecutar(botonParcial, salida, async () => {
+      await ctx.api.rpc('guardar_jornada_parcial', argumentosJornadaParcial(parcial));
+      await ctx.trasGuardar();
+      ctx.mensaje = `J${numero} guardada como parcial (puntos provisionales).`;
+      repintar();
+    });
+  };
+
   const guardar = async () => {
     if (!calculo) return;
     const yaTenia = previos.size > 0;
     if (historica && yaTenia && !(await confirmar({ titulo: `Cambiar los puntos de J${numero}`, texto: 'Se sustituyen los puntos guardados. Las penalizaciones históricas no cambian.', aceptar: 'Guardar' }))) return;
+    if (j.estado === 'parcial' && !(await confirmar({
+      titulo: `Finalizar J${numero}`, texto: 'Los puntos provisionales se sustituyen por estos definitivos y se calculan las penalizaciones.', aceptar: 'Finalizar',
+    }))) return;
     if (!historica && j.estado === 'publicada' && !(await confirmar({
       titulo: `Modificar J${numero}`, texto: 'La jornada ya está publicada: se sustituyen sus puntos y penalizaciones, y cambian las clasificaciones.', aceptar: 'Modificar', peligro: true,
     }))) return;
@@ -136,9 +163,13 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
   };
 
   boton.append(icono(j.estado === 'publicada' ? 'check' : 'zap', 'ic ic-s'),
-    historica ? 'Guardar puntos' : j.estado === 'publicada' ? 'Guardar cambios' : 'Publicar jornada');
+    historica ? 'Guardar puntos' : j.estado === 'publicada' ? 'Guardar cambios' : j.estado === 'parcial' ? 'Finalizar jornada' : 'Publicar jornada');
+  if (botonParcial) {
+    botonParcial.append(icono('hourglass', 'ic ic-s'), j.estado === 'parcial' ? 'Actualizar parcial' : 'Guardar como parcial');
+    botonParcial.addEventListener('click', guardarParcial);
+  }
   const form = h('form', { class: 'editor', novalidate: true, oninput: recalcular, onsubmit: (e) => { e.preventDefault(); guardar(); } },
-    lista, resumen, boton);
+    lista, resumen, botonParcial ? h('div', { class: 'acciones' }, boton, botonParcial) : boton);
   recalcular();
 
   return h('div', { class: 'col-gap' },
@@ -147,6 +178,7 @@ export function vistaEditorJornada(ctx, numeroPedido, repintar) {
       h('div', { class: 'tarjeta-cab' }, h('h2', null, `Jornada ${numero}`), estadoJornada(j)),
       cerrada ? aviso('info', 'La temporada está cerrada: no se pueden cambiar resultados.') : null,
       historica ? h('p', { class: 'tenue' }, 'Jornada histórica: se guardan los puntos y las penalizaciones originales no cambian.') : null,
+      j.estado === 'parcial' ? h('p', { class: 'tenue' }, 'Jornada parcial: puntos provisionales, cuentan en la general y no generan penalizaciones.') : null,
       !historica && m.desactivados.length
         ? aviso('error', `Hay participantes desactivados (${m.desactivados.map((id) => m.nombre(id)).join(', ')}): no se pueden publicar jornadas (D8).`)
         : null,

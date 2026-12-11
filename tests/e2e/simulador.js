@@ -104,6 +104,7 @@ export class Simulador {
       if (!this.esAdmin(c)) return json(403, { code: '42501', message: 'permission denied' });
       if (destino === 'rpc/publicar_jornada') return json(200, this.publicar(cuerpo));
       if (destino === 'rpc/anadir_puntos_historicos') return json(200, this.puntosHistoricos(cuerpo));
+      if (destino === 'rpc/guardar_jornada_parcial') return json(200, this.parcial(cuerpo));
       if (destino === 'rpc/leer_auditoria') return json(200, [{ id: 9, fecha: '2026-12-11T13:11:44Z', tabla: 'jornadas', accion: 'UPDATE', fila_anterior: { numero: 16, estado: 'pendiente' }, fila_nueva: { numero: 16, estado: 'publicada', temporada_id: '2026-27' }, rol: 'authenticated' }]);
       if (destino.startsWith('participantes?') && metodo === 'PATCH') {
         const id = new URLSearchParams(destino.split('?')[1]).get('id').replace('eq.', '');
@@ -130,6 +131,15 @@ export class Simulador {
       .concat(pts.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, puntos: p.puntos, saldo_negativo: p.saldo_negativo === true })));
     this.filas.penalizaciones = this.filas.penalizaciones.filter((x) => x.jornada !== n)
       .concat(pen.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, importe_cent: p.importe_cent })));
+    return null;
+  }
+
+  parcial({ p_temporada: t, p_numero: n, p_puntuaciones: pts }) {
+    const j = this.filas.jornadas.find((x) => x.numero === n);
+    if (j.origen === 'historico' || j.estado === 'publicada') throw new Error('no admite parcial');
+    Object.assign(j, { estado: 'parcial', origen: null, regla_id: null });
+    this.filas.puntuaciones = this.filas.puntuaciones.filter((x) => x.jornada !== n)
+      .concat(pts.map((p) => ({ temporada_id: t, jornada: n, participante_id: p.participante_id, puntos: p.puntos, saldo_negativo: p.saldo_negativo === true })));
     return null;
   }
 

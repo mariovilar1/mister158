@@ -9,7 +9,7 @@ import { eurosACentimos } from '../../app/js/dominio/index.js';
  * @param {object} fx fixture histórico (JSON)
  * @param {{ puntosSinteticos?: Record<number, Record<string, number>> }} [opciones] jornada -> { id: puntos }
  */
-export function filasDesdeFixture(fx, { puntosSinteticos = {} } = {}) {
+export function filasDesdeFixture(fx, { puntosSinteticos = {}, parciales = [] } = {}) {
   const t = fx.temporada;
   const publicadas = new Set(fx.jornadas.map((j) => j.numero));
   return {
@@ -20,7 +20,7 @@ export function filasDesdeFixture(fx, { puntosSinteticos = {} } = {}) {
     })),
     jornadas: Array.from({ length: t.jornadasTotal }, (_, i) => ({
       temporada_id: t.id, numero: i + 1,
-      estado: publicadas.has(i + 1) ? 'publicada' : 'pendiente',
+      estado: publicadas.has(i + 1) ? 'publicada' : parciales.includes(i + 1) ? 'parcial' : 'pendiente',
       origen: publicadas.has(i + 1) ? 'historico' : null,
       regla_id: null,
     })),

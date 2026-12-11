@@ -250,3 +250,50 @@ Migración `20261211185453_saldo_negativo`: columna `puntuaciones.saldo_negativo
 falta, `false`; si no es booleano, error). Así la web y el panel anteriores siguen funcionando con la migración ya
 aplicada. Al revés no: la web nueva lee la columna, por lo que la migración se aplicó antes de fusionar (11/12/2026,
 autorizada por Mario; versión remota `20261211185453`, nombre del archivo igualado según A11). Prueba pgTAP 06.
+
+### A20 — Registro de jornadas por Claude con el conector de Supabase (11/12/2026)
+Petición de Mario: enviar solo la captura de cada jornada y aprobar. Procedimiento en `docs/PROCEDIMIENTO-SEMANAL.md`.
+- **Vía elegida:** `scripts/operar-jornadas.js` genera un bloque SQL que (1) comprueba como `postgres` que la base de
+  datos está como el motor supone (temporada activa, plantilla, tramos, las 61 penalizaciones históricas, jornada sin
+  puntos salvo `--corregir`); (2) llama a **las mismas RPC que el panel** (`publicar_jornada`,
+  `anadir_puntos_historicos`) como `authenticated` con las claims del administrador y `aal: aal2`, de modo que se
+  aplican `es_admin()`, RLS, disparadores, validaciones y auditoría por fila; (3) añade una fila
+  `private.auditoria` (`tabla = operacion`, `accion = claude-mcp`, `rol = claude-mcp`) con la aprobación de Mario;
+  (4) verifica puntos, saldo negativo y penalizaciones contra lo calculado por el motor y revierte todo si algo
+  difiere. Modo `simular` termina siempre en rollback. Sin lógica de negocio nueva: el script solo usa `dominio/` y
+  `datos/mapeo.js`. Sin migraciones.
+- **Riesgo residual (honesto):** el conector de Supabase ejecuta SQL con privilegios de propietario. Las claims
+  `aal2` del bloque las **afirma** Claude, no las prueba un TOTP: esta vía **no** pasa una MFA real. Lo que protege
+  es la cuenta de Supabase de Mario (con su propio 2FA), la autorización OAuth del conector y la aprobación de Mario
+  en el hilo. No es una capacidad nueva (el conector ya podía escribir cualquier cosa, también saltándose las RPC);
+  la decisión es usarla solo por esta ruta y con estas comprobaciones. Supabase recomienda no conectar su MCP a
+  producción; aquí se acepta porque los datos no son sensibles y se compensa con simulación previa, aprobación
+  explícita y auditoría. Riesgos: inyección de instrucciones (las capturas son datos), error de lectura de la captura
+  (vista previa y doble lectura) y alcance del conector (ver mejora siguiente).
+- **Mejora recomendada a Mario:** limitar el conector al proyecto `mister158` para que NTL quede fuera de su alcance
+  (la documentación de Supabase admite `project_ref` en la URL del servidor MCP; depende de que el conector de
+  Claude permita configurarlo).
+- **Distinción en la auditoría:** las filas por tabla llevan el `usuario` de Mario y `rol = authenticated`, igual que
+  el panel; la fila `operacion / claude-mcp` de la misma transacción (misma `fecha`) identifica el lote.
+- **Alternativas descartadas:** usuario técnico con TOTP (obligaría a guardar el secreto TOTP: prohibido); clave
+  `service_role` o Edge Function con secreto (credenciales nuevas que custodiar); escritura directa en tablas (se
+  salta las RPC).
+
+### D13 — Jornadas parciales (Mario, 11/12/2026)
+Tres estados de jornada: **pendiente** (sin puntos), **parcial** (puntos provisionales) y **publicada** (= finalizada:
+puntos definitivos y penalizaciones). Las parciales cuentan en la clasificación general (con aviso «Incluye Jxx
+provisional») y no cuentan en penalizaciones, bote, economía, estadísticas ni rachas. Puede haber varias a la vez y no
+es exclusivo de la J23. Se pueden corregir mientras sean parciales; al finalizar, los definitivos sustituyen a los
+provisionales sin duplicarse. Con parciales no se cierra la temporada. Regla en `docs/REGLAMENTO.md` §6.
+- **Implementación mínima** (migración `jornadas_parciales`): valor `parcial` en `jornadas.estado`; el disparador de
+  `puntuaciones` acepta parciales y el de `penalizaciones` sigue exigiendo `publicada`; disparador
+  `jornadas_estado_coherente` (una no publicada no tiene penalizaciones; una pendiente no tiene puntos); RPC
+  `guardar_jornada_parcial` (`SECURITY INVOKER`, `es_admin()` + `aal2`, auditoría por disparadores). Sin tablas
+  nuevas, sin cambios en RLS, MFA, `publicar_jornada` (ya sustituye los puntos al publicar), vistas económicas (ya
+  filtran `publicada`) ni cierre (ya exige todas publicadas). J1–J15 no se tocan: la RPC rechaza las históricas.
+- **Compatibilidad:** la web y el panel publicados antes de esta versión ven una parcial como no publicada (sin
+  romperse): no muestran sus puntos y pueden finalizarla con «Publicar jornada».
+- **Motor:** `ESTADO`, `guardarJornadaParcial`, `tienePuntosParciales`; `clasificacionGeneral` suma parciales
+  (`provisional`, `jornadasParciales`); `clasificacionJornada` marca `provisional`; `validarCierre` añade
+  `jornadas_parciales`. Panel: «Guardar como parcial» / «Actualizar parcial» / «Finalizar jornada».
+  `operar-jornadas.js --parcial`.

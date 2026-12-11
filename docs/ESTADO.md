@@ -51,9 +51,20 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   legítimos y un 0 con saldo negativo sin tocar sus 14 €; `saldo_negativo` no booleano se rechaza (P0001) y sin la
   clave vale `false`. Avisos de Supabase sin cambios (A12). D12: sincronización automática con Mister descartada.
 
+- **Procedimiento semanal (A20), 11/12/2026:** PR #9 fusionado; el despliegue de Pages falló por un error transitorio
+  de GitHub al leer el artefacto y se relanzó con éxito (commit `8fb322c`). Puntos J1–J15 (180) verificados con el
+  motor y con un cálculo independiente: 0 discrepancias con las 61 penalizaciones; acumulados de penalización
+  idénticos (209,95 €). Simulación completa en `mister158` con las RPC del panel (revertida, 0 filas residuales).
+
+- **Jornadas parciales (D13), 11/12/2026:** aprobadas por Mario. Migración `20261211200000_jornadas_parciales`
+  preparada y probada (pgTAP 07, Playwright, integración); **pendiente de autorización para aplicarla en remoto**.
+  Después: J23 parcial con la captura de Mario (simulación, vista previa y aprobación).
+
 ## Siguiente paso propuesto
-0. **Cargar J1–J15:** Mario fusiona el PR de D11 y carga las 180 puntuaciones con **Importar** (marca `SN` si
-   procede). Las discrepancias con el histórico se muestran; el histórico no cambia (D3).
+0. **J1–J15 cargadas (11/12/2026 19:21 UTC, autorización de Mario):** `operar-jornadas.js --modo aplicar` en
+   `mister158`. Verificado (lectura como anon): 180 puntuaciones, 61 penalizaciones y 209,95 € intactos, acumulados de
+   penalización iguales, Jaco J5 `0 SN`; auditoría: 180 filas de puntuaciones + 1 `operacion / claude-mcp` (id 637).
+   Siguiente: J16 en adelante con el procedimiento semanal. J23 pendiente (solo partidos adelantados).
 1. **Fase 5 (PR #7, fusionado; migración aplicada):** panel de administración (A18). Pendiente: Mario configura su
    TOTP y carga J1–J15 (`docs/ADMINISTRACION.md`).
 2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).
@@ -64,5 +75,5 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
 - **D8:** regla de reparto si falta un participante.
 
 ## Limitaciones conocidas
-- Sin puntuaciones J1–J15: no hay clasificación deportiva ni estadísticas de puntos hasta que se introduzcan.
+- Puntos J1–J15 extraídos de una grabación de Mister por ChatGPT: el histórico solo confirma el orden de la cola de cada jornada.
 - Plan Free: sin copias automáticas y pausa tras 7 días sin actividad (copia diaria prevista en la fase 7).
