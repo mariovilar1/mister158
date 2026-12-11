@@ -6,6 +6,8 @@ Este archivo es la fuente única de normas para cualquier agente (Claude u otros
 1. Lee `docs/ESTADO.md` (estado y siguiente paso) y `docs/DECISIONES.md`.
 2. Si la tarea afecta a reglas de negocio, lee `docs/REGLAMENTO.md`.
 3. No modifiques requisitos aprobados (`docs/ESPECIFICACION.md`, `docs/REGLAMENTO.md`) sin autorización de Mario.
+4. Si Mario envía una captura de una jornada de Mister, sigue `docs/PROCEDIMIENTO-SEMANAL.md` al pie de la letra
+   (vista previa con simulación revertida y aprobación explícita antes de escribir en `mister158`).
 
 ## Reglas de trabajo
 - Trabaja en una rama y abre un pull request. `main` es producción; nunca se hace push directo.

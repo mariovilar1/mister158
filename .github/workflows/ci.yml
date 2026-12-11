@@ -55,6 +55,8 @@ jobs:
         run: npx --yes "$SUPABASE_CLI" db lint --level warning --fail-on error
       - name: Pruebas pgTAP (seguridad, integridad, compatibilidad y datos reales)
         run: npx --yes "$SUPABASE_CLI" test db
+      - name: Procedimiento semanal (operar-jornadas.js) contra Supabase local
+        run: scripts/prueba-operar-jornadas.sh "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
       - name: Parar Supabase
         if: always()
         run: npx --yes "$SUPABASE_CLI" stop --no-backup

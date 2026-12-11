@@ -18,6 +18,9 @@ Notas:
 - Si la sesión caduca, el panel lo indica y pide entrar de nuevo. No se guarda nada a medias.
 
 ## 2. Introducir resultados (operación habitual)
+Vía habitual desde el 11/12/2026: enviar la captura a Claude y aprobar la vista previa (`docs/PROCEDIMIENTO-SEMANAL.md`).
+El panel sigue siendo la alternativa completa:
+
 1. **Jornadas** abre directamente la próxima jornada pendiente.
 2. Escribe los puntos de los 12 (admite decimales con coma: `38,5`; negativos: `-3`). Si Mister indica «Saldo
    negativo, no puntúa», escribe sus puntos y marca la casilla **SN**: queda último a efectos de penalizaciones (D11).

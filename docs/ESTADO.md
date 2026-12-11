@@ -51,9 +51,14 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   legítimos y un 0 con saldo negativo sin tocar sus 14 €; `saldo_negativo` no booleano se rechaza (P0001) y sin la
   clave vale `false`. Avisos de Supabase sin cambios (A12). D12: sincronización automática con Mister descartada.
 
+- **Procedimiento semanal (A20), 11/12/2026:** PR #9 fusionado; el despliegue de Pages falló por un error transitorio
+  de GitHub al leer el artefacto y se relanzó con éxito (commit `8fb322c`). Puntos J1–J15 (180) verificados con el
+  motor y con un cálculo independiente: 0 discrepancias con las 61 penalizaciones; acumulados de penalización
+  idénticos (209,95 €). Simulación completa en `mister158` con las RPC del panel (revertida, 0 filas residuales).
+
 ## Siguiente paso propuesto
-0. **Cargar J1–J15:** Mario fusiona el PR de D11 y carga las 180 puntuaciones con **Importar** (marca `SN` si
-   procede). Las discrepancias con el histórico se muestran; el histórico no cambia (D3).
+0. **Cargar J1–J15:** pendiente de la autorización de Mario para ejecutar `operar-jornadas.js --modo aplicar` con
+   `tests/fixtures/puntos-2026-27-j1-j15.tsv` (o, como alternativa, Panel → Importar).
 1. **Fase 5 (PR #7, fusionado; migración aplicada):** panel de administración (A18). Pendiente: Mario configura su
    TOTP y carga J1–J15 (`docs/ADMINISTRACION.md`).
 2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).

@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (procedimiento semanal, A20)
+- `docs/PROCEDIMIENTO-SEMANAL.md`: equivalencias Mister → MISTER 158, extracción desde capturas, saldo negativo,
+  jornadas pendientes, vista previa, aprobación, publicación, seguridad y errores.
+- `scripts/operar-jornadas.js`: simulación (siempre revertida) y aplicación por las RPC del panel, con comprobaciones
+  previas y posteriores y marca de auditoría `operacion / claude-mcp`.
+- Puntos J1–J15 (`tests/fixtures/puntos-2026-27-j1-j15.tsv`) y pruebas `tests/unit/operar-jornadas.test.js`:
+  180 puntuaciones, 0 discrepancias con las 61 penalizaciones históricas.
+
 ### Añadido (saldo negativo, D11)
 - Motor: `saldoNegativo` por puntuación; quien no puntúa por saldo negativo queda último y, si son varios, empatan en
   la cola (`gruposDePosicion`, `posicionesDeJornada`, `calcularPenalizaciones`, `clasificacionJornada`).
