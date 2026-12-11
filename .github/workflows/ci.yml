@@ -58,3 +58,43 @@ jobs:
       - name: Parar Supabase
         if: always()
         run: npx --yes "$SUPABASE_CLI" stop --no-backup
+
+  interfaz:
+    name: Pruebas de interfaz (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias de desarrollo (versión fija, package-lock)
+        run: npm ci
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de interfaz (móvil 360/390/430, claro/oscuro, escritorio, seguridad)
+        run: npx playwright test --trace off
+      - name: Informe si falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-playwright
+          path: playwright-report/
+          retention-days: 7
+
+  supabase-lectura:
+    name: Lectura pública real de Supabase (solo GET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Consultas de la web contra el proyecto real y RLS para anon
+        run: node scripts/comprobar-supabase.js

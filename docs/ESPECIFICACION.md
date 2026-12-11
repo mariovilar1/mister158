@@ -34,7 +34,7 @@ El reglamento se conserva en la documentación interna (`REGLAMENTO.md`), sin pa
 
 ## 4. Funcionalidades
 
-**Inicio y clasificación:** clasificación general por puntos; clasificación económica; bote acumulado y previsión final;
+**Inicio y clasificación:** clasificación general por puntos; clasificación económica; bote acumulado (la previsión final no se muestra en la web pública, D10);
 diferencia con el líder; resumen de la última jornada; cambios de posición respecto a la jornada anterior.
 
 **Jornadas:** histórico de las 38 jornadas; puntuaciones individuales; cálculo automático de penalizaciones y empates.
@@ -45,7 +45,7 @@ rachas sin penalizaciones.
 **Estadísticas de la liga:** récord de puntos en una jornada; más y menos penalizado; más victorias; más últimas posiciones;
 comparador entre dos participantes.
 
-**Economía:** penalizaciones acumuladas; previsión del bote descontando al líder; registro de pagos al final; exención
+**Economía:** penalizaciones acumuladas; previsión del bote descontando al líder (calculada por el motor, sin mostrarse en la web pública, D10); registro de pagos al final; exención
 automática del campeón. Se distinguen penalizado real, bote bruto máximo teórico, previsión de penalizaciones del campeón
 (indeterminada sin líder único), previsión neta para la cena y dinero recaudado (D5).
 

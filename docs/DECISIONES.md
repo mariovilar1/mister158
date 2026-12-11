@@ -160,3 +160,37 @@ pruebas de permisos usan operaciones sin triggers bloqueantes para comprobar esp
 - Criterio: nada que no aporte información útil a los participantes; sin explicaciones del funcionamiento interno;
   avisos solo ante situaciones reales (por ejemplo, publicación en pausa por D8).
 
+
+### D10 — Diseño definitivo de la web pública (Mario, 11/12/2026)
+Mario aprueba la identidad visual, tipografía, colores, navegación y estructura del prototipo 1.1 con estas
+correcciones, y autoriza el desarrollo definitivo de la fase 4:
+- **Sin previsiones económicas en la interfaz**, ni ahora ni más adelante: se retiran el bote máximo a final de
+  temporada y el gráfico de evolución del bote. El motor conserva el cálculo de D5 y sus pruebas.
+- Inicio: el bote acumulado va dentro del marcador junto al progreso; sin «Sin cobrar» ni texto sobre el pago.
+- Sin esqueletos de carga permanentes: estados vacíos compactos.
+- Jornadas: casillas solo con número y estado; ganador de la jornada cuando haya puntos; el detalle, al seleccionarla.
+- Estadísticas: jornadas penalizadas en coral (`--pen`) de forma coherente en toda la web, con leyenda.
+- Clasificación: con puntos, la pestaña Puntos es la inicial; sin puntos se abre Penalizaciones.
+- Gráficos de evolución deportiva y posiciones: cuando haya puntos.
+
+### A16 — Lectura de Supabase en la web pública (fase 4)
+- **REST directo (PostgREST) con `fetch`, sin `supabase-js`:** la web pública solo hace 6 GET con columnas explícitas.
+  Evita una dependencia de ~100 KB. El panel de administración (fase 5) decidirá su cliente cuando necesite Auth.
+- **Clave publicable** `sb_publishable_…` en `app/js/config.js`: es pública por diseño y solo tiene los permisos del rol
+  `anon` (lectura limitada por RLS). Se envía solo como cabecera `apikey`; sin `Authorization`, sin cookies, sin sesión.
+- **CSP:** `connect-src 'self' https://pjpzotlljpzmbnauiqtg.supabase.co`; el resto sigue en `'self'`.
+- **Temporada:** la más reciente (`order=id.desc&limit=1`); las jornadas que falten se tratan como pendientes.
+- **Errores:** si Supabase falla se muestra un aviso; nunca datos de reserva ni ceros.
+
+### A17 — Pruebas de interfaz y despliegue (fase 4)
+- **Dependencia de desarrollo:** `@playwright/test` 1.66.0 (Apache-2.0), versión fija con `package-lock.json`. No se
+  despliega; solo la CI y el desarrollo la usan. Motivo: pruebas de interfaz exigidas por el proyecto.
+- **Pruebas sin red externa:** la web se sirve como en Pages (`scripts/servidor-estatico.js`, raíz = `app/`) y las
+  lecturas de Supabase se simulan con filas construidas desde el fixture real (`tests/fixtures/filas-supabase.js`).
+  Cualquier otra petición externa hace fallar la prueba. Cubren 360/390/430 px en claro y oscuro, escritorio, datos,
+  errores y seguridad (solo GET, clave publicable, almacenamiento, CSP). Los puntos de la prueba «con puntos» son
+  sintéticos y solo existen en la prueba.
+- **Lectura real en la CI** (`scripts/comprobar-supabase.js`): las mismas consultas contra el proyecto real, histórico
+  J1–J15 idéntico al fixture, escritura anónima rechazada (401/403, con un cuerpo inválido a propósito) y esquema
+  `private` inaccesible.
+- **GitHub Pages:** `pages.yml` publica solo `app/` tras una CI verde de `main` (`workflow_run`), o a mano desde `main`.

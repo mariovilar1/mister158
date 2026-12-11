@@ -4,6 +4,7 @@
  */
 import { CONFIG } from './config.js';
 import { cargarDesdeFixture } from './datos/fuente-local.js';
+import { cargarDesdeSupabase } from './datos/fuente-supabase.js';
 import { construirModelo } from './datos/modelo.js';
 import { h, icono } from './ui/dom.js';
 import { vistaInicio } from './ui/vistas/inicio.js';
@@ -89,8 +90,8 @@ async function iniciar() {
   try {
     await cargarIconos();
     aplicarTema(leerTema());
-    if (CONFIG.fuente !== 'local') throw new Error('Fuente de datos no disponible en el prototipo');
-    const m = construirModelo(await cargarDesdeFixture(CONFIG.datosLocales));
+    const datos = CONFIG.fuente === 'local' ? await cargarDesdeFixture(CONFIG.datosLocales) : await cargarDesdeSupabase(CONFIG.supabase);
+    const m = construirModelo(datos);
     document.body.classList.add('listo');
     pintar(m, false);
     window.addEventListener('hashchange', () => pintar(m));

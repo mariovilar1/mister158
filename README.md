@@ -34,12 +34,15 @@ docs/                  Especificación, reglamento, decisiones y estado
 
 ## Desarrollo
 
-Requisitos: Node.js 22 o superior. No hay dependencias que instalar.
+Requisitos: Node.js 22 o superior. La web y el motor no tienen dependencias; las pruebas de interfaz usan
+`@playwright/test` (desarrollo, versión fija): `npm ci` y `npx playwright install chromium`.
 
 ```bash
 npm test                # pruebas unitarias
 npm run test:cobertura  # pruebas con informe de cobertura
 npm run check           # sintaxis de todos los .js
+npm run test:e2e        # pruebas de interfaz Playwright (Supabase simulado con el fixture)
+node scripts/comprobar-supabase.js   # lectura real de Supabase (solo GET) y RLS para anon
 scripts/db-local/ejecutar.sh   # migraciones + pgTAP en un PostgreSQL 16 local (requiere postgresql-16-pgtap)
 ```
 
@@ -59,6 +62,13 @@ Flujo: rama de trabajo → pull request → CI en verde → fusión en `main` (p
 ## Ver la web en local
 
 ```bash
-python3 -m http.server 8158   # desde la raíz del repositorio
-# abrir http://127.0.0.1:8158/app/
+npm run servir   # sirve app/ como GitHub Pages en http://127.0.0.1:8158/ (lee Supabase real)
 ```
+
+Sin conexión: cambiar temporalmente `fuente` a `'local'` en `app/js/config.js`, servir la raíz del repositorio
+(`python3 -m http.server 8158`) y abrir `http://127.0.0.1:8158/app/`. No se publica así.
+
+## Publicación
+
+`main` se publica en GitHub Pages con `.github/workflows/pages.yml` cuando la CI de `main` termina en verde. Solo se
+sube la carpeta `app/`.

@@ -1,0 +1,43 @@
+name: Despliegue en GitHub Pages
+
+# Publica app/ cuando la CI de main termina en verde. Requiere (una vez, a mano):
+# Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Publicar la web
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/configure-pages@v6
+      - name: Empaquetar solo app/ (sin pruebas, documentación ni scripts)
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+      - name: Desplegar
+        id: despliegue
+        uses: actions/deploy-pages@v5

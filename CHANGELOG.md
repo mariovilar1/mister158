@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (fase 4, versión definitiva)
+- Lectura de Supabase por REST con la clave publicable (`app/js/datos/fuente-supabase.js`) y su host en la CSP.
+- Pruebas Playwright (`tests/e2e/`) en la CI y comprobación de lectura real de Supabase (`scripts/comprobar-supabase.js`).
+- Despliegue en GitHub Pages (`.github/workflows/pages.yml`) y servidor estático de pruebas.
+- Clasificación por puntos, puntos por jornada y ganador de cada jornada, listos para cuando haya puntos.
+
+### Cambiado (fase 4, D10)
+- Bote dentro del marcador de Inicio; sin bote máximo, previsiones, «Sin cobrar» ni gráfico de evolución del bote.
+- Estados vacíos compactos sin esqueletos; casillas de jornada sin importes; penalizaciones en coral con leyenda.
+
 ### Añadido (fase 4, prototipo)
 - Web pública en `app/`: Inicio, Clasificación, Jornadas, Estadísticas, fichas de participante y acceso discreto a la
   administración. Modo oscuro por defecto y claro; móvil primero; CSP estricta.
