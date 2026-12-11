@@ -107,3 +107,23 @@ líder único. El trigger asigna `campeon_id`; no se puede fijar a mano. Reabrir
 - `auth_leaked_password_protection` (WARN): la comprobación contra HaveIBeenPwned solo existe en el plan Pro.
   Mitigación: contraseña larga y única, longitud mínima y caracteres exigidos en Auth, y MFA obligatorio para escribir.
 - Rendimiento (INFO): índice no usado y FK `temporada_campeon_en_plantilla` sin índice: irrelevante con 12 participantes.
+
+### A13 — Carga de la temporada 2026/27 (fase 3, 11/12/2026)
+- **Migración de datos versionada**, no `seed.sql` (que solo se aplica en local): son datos de producción y deben
+  quedar en el historial de migraciones. La genera `scripts/generar-carga-temporada.js` desde el fixture; la CI
+  comprueba que no se ha editado a mano (`--comprobar`). El generador se niega a producir nada si el fixture no suma
+  209,95 € o no son J1–J15 consecutivas.
+- **Sin duplicados:** la migración aborta si ya existe la temporada o cualquiera de los participantes (por id o nombre);
+  las claves primarias impiden además repetir penalizaciones. Una segunda ejecución se probó y se rechaza.
+- **Autoverificación:** al final, la propia migración comprueba total, 12 acumulados, 0 puntuaciones, 0 pagos y 38
+  jornadas; si algo no cuadra, se revierte entera.
+- **Se crean las 38 jornadas:** J1–J15 publicadas con origen `historico` y sin `regla_id`; J16–J38 `pendiente`.
+  `publicar_jornada` ya admite jornadas pendientes existentes.
+- **Posiciones de las penalizaciones históricas:** `NULL` (desconocidas; no se deducen).
+- **Iniciales:** 3 primeras letras del nombre en mayúsculas (MAR, TAT, ROB, PAB, PEP, PED, ADR, ALE, MAT, DAV, BEC,
+  JAC). Dato de presentación, sin efecto en reglas; editable por el administrador.
+- **`publicada_en` de J1–J15:** momento de la carga (no se conoce la fecha original y la columna no admite nulo en una
+  jornada publicada). No se usa para ninguna regla.
+- **Auditoría:** la carga se registra en `private.auditoria` con rol `postgres` y sin usuario.
+- **Pruebas 01–03:** parten de un esquema vacío retirando los datos reales dentro de su transacción (con `ROLLBACK`
+  final); la 04 verifica los datos reales sin tocarlos de forma permanente.

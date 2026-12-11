@@ -15,20 +15,22 @@
     API; importación de prueba del histórico J1–J15: 209,95 €, 12 acumulados correctos, J12 = 13,95 €, 0 puntuaciones.
   - Avisos de seguridad revisados (ver A12). NTL no se ha tocado.
 
+- **Configuración de Mario (11/12/2026):** check «Migraciones, RLS y pgTAP» obligatorio en `main` y política de
+  contraseñas reforzada en Supabase Auth.
+- **Fase 3 (en PR):** migración de datos `20261211130451_datos_temporada_2026_27`, generada desde el fixture por
+  `scripts/generar-carga-temporada.js` (ver A13): 12 participantes, temporada 2026/27 activa con 38 jornadas
+  (J1–J15 publicadas como históricas, J16–J38 pendientes), tramos 5/4/3/2 € y 61 penalizaciones históricas
+  (209,95 €). Sin puntuaciones ni pagos. Prueba pgTAP `04_datos_reales` (36 comprobaciones).
+
 ## Estado actual de la base de datos
-Esquema creado y **sin datos de la liga** (la importación real es la fase 3). Mario aún no tiene factor TOTP
-registrado, así que hoy no puede escribir: es lo esperado hasta el panel de administración.
+Remoto: esquema creado y **sin datos de la liga** hasta aplicar la migración de la fase 3, que requiere autorización
+expresa de Mario tras fusionar el PR. Mario aún no tiene factor TOTP registrado, así que hoy no puede escribir: es lo
+esperado hasta el panel de administración.
 
 ## Siguiente paso propuesto
-**Fase 3 — Carga inicial:** temporada 2026/27, 12 participantes, tramos 5/4/3/2 € e histórico J1–J15 (sin puntos)
-mediante una migración de datos generada desde el fixture, con verificación de los 12 acumulados y 209,95 €.
-
-Después: **fase 4** (web pública) y **fase 5** (panel de administración con alta de TOTP, verificación y recuperación).
-
-## Pendiente de Mario
-1. Añadir el check «Migraciones, RLS y pgTAP» como obligatorio en el ruleset de `main`.
-2. En Supabase, *Authentication → Sign In / Providers → Email*: longitud mínima de contraseña 12 o más y exigir
-   minúsculas, mayúsculas, dígitos y símbolos (gratis; compensa no tener protección de contraseñas filtradas).
+1. Aplicar en remoto la migración de la fase 3 (con autorización) y verificar los acumulados.
+2. **Fase 4:** web pública de solo lectura y diseño visual (GitHub Pages + Playwright).
+3. **Fase 5:** panel de administración con alta de TOTP, verificación y recuperación de acceso.
 
 ## Decisiones pendientes
 - **D2:** desempate de la clasificación general.

@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (fase 3)
+- Migración de datos `20261211130451_datos_temporada_2026_27`: temporada 2026/27 (38 jornadas), 12 participantes,
+  tramos 5/4/3/2 € y penalizaciones históricas J1–J15 (209,95 €), sin puntuaciones ni pagos.
+- `scripts/generar-carga-temporada.js`: genera la migración y la prueba pgTAP `04_datos_reales` desde el fixture.
+- CI: comprobación de que la migración de datos y la prueba 04 están al día con el fixture.
+
+### Cambiado (fase 3)
+- Las pruebas pgTAP 01–03 vacían los datos reales dentro de su transacción para seguir partiendo de un esquema vacío.
+
 ### Operación (11/12/2026)
 - Migración inicial aplicada en el proyecto Supabase `mister158`; archivo renombrado a la versión remota `20261211124650`.
 - `scripts/generar-verificacion-remota.js`: verificación de permisos e histórico en la base de datos real sin dejar cambios.

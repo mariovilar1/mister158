@@ -47,11 +47,13 @@ jobs:
           node-version: 22
       - name: Prueba de compatibilidad al día con el motor
         run: node scripts/generar-prueba-compatibilidad.js --comprobar
+      - name: Migración de datos y prueba 04 al día con el fixture
+        run: node scripts/generar-carga-temporada.js --comprobar
       - name: Arrancar Postgres de Supabase y aplicar migraciones
         run: npx --yes "$SUPABASE_CLI" db start
       - name: Lint de funciones SQL
         run: npx --yes "$SUPABASE_CLI" db lint --level warning --fail-on error
-      - name: Pruebas pgTAP (seguridad, integridad y compatibilidad)
+      - name: Pruebas pgTAP (seguridad, integridad, compatibilidad y datos reales)
         run: npx --yes "$SUPABASE_CLI" test db
       - name: Parar Supabase
         if: always()
