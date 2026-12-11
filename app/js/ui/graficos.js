@@ -37,57 +37,6 @@ function lienzo({ etiqueta, alto, dibujar, describir, total, inicial, indice }) 
   return h('figure', { class: 'graf-fig' }, caja, info);
 }
 
-const escalaY = (maxCent) => {
-  const paso = maxCent > 40000 ? 10000 : maxCent > 10000 ? 5000 : maxCent > 2000 ? 1000 : 100;
-  const tope = Math.ceil(maxCent / paso) * paso || paso;
-  return { tope, marcas: Array.from({ length: tope / paso + 1 }, (_, i) => i * paso) };
-};
-
-/**
- * Bote: acumulado real (línea sólida) y máximo teórico hasta la última jornada (discontinua).
- * @param {{ numero: number, acumuladoCent: number }[]} bote
- */
-export function graficoBote({ bote, jornadasTotal, maxTeoricoCent, maxJornadaCent }) {
-  const reales = [{ numero: 0, acumuladoCent: 0 }, ...bote];
-  const ultima = reales.at(-1);
-  const { tope, marcas } = escalaY(maxTeoricoCent);
-  const total = jornadasTotal + 1;
-  return lienzo({
-    etiqueta: `Penalizaciones acumuladas por jornada hasta J${ultima.numero} y máximo teórico de ${euros(maxTeoricoCent)} en J${jornadasTotal}`,
-    alto: 260,
-    total,
-    inicial: ultima.numero,
-    indice: (xr, w) => Math.round(((xr - 44) / Math.max(w - 56, 1)) * jornadasTotal),
-    describir: (i) => {
-      if (i === 0) return 'Inicio de temporada: 0,00 €.';
-      const r = reales.find((x) => x.numero === i);
-      if (r) return `J${i}: ${euros(r.acumuladoCent)} acumulados.`;
-      return `J${i}: hasta ${euros(ultima.acumuladoCent + (i - ultima.numero) * maxJornadaCent)} como máximo.`;
-    },
-    dibujar: (svg, w, alto, sel) => {
-      const iz = 44; const de = 12; const ar = 14; const ab = 26;
-      const x = (n) => iz + (n / jornadasTotal) * (w - iz - de);
-      const y = (c) => ar + (1 - c / tope) * (alto - ar - ab);
-      const estrecho = w < 520;
-      for (const mc of marcas) {
-        svg.append(s('line', { class: 'graf-rejilla', x1: iz, x2: w - de, y1: y(mc), y2: y(mc) }));
-        if (!estrecho || mc % (tope / 2) === 0 || mc === 0) svg.append(s('text', { class: 'graf-eje', x: iz - 8, y: y(mc) + 4, 'text-anchor': 'end' }, `${mc / 100} €`));
-      }
-      for (const n of estrecho ? [1, 19, 38] : [1, 10, 15, 20, 30, 38]) {
-        if (n <= jornadasTotal) svg.append(s('text', { class: 'graf-eje', x: x(n), y: alto - 6, 'text-anchor': 'middle' }, `J${n}`));
-      }
-      const area = `M${x(0)},${y(0)} ${reales.map((r) => `L${x(r.numero)},${y(r.acumuladoCent)}`).join(' ')} L${x(ultima.numero)},${y(0)} Z`;
-      svg.append(s('path', { class: 'graf-area', d: area }));
-      svg.append(s('polyline', { class: 'graf-linea', points: reales.map((r) => `${x(r.numero)},${y(r.acumuladoCent)}`).join(' ') }));
-      svg.append(s('line', { class: 'graf-prevision', x1: x(ultima.numero), y1: y(ultima.acumuladoCent), x2: x(jornadasTotal), y2: y(maxTeoricoCent) }));
-      svg.append(s('circle', { class: 'graf-fin', cx: x(jornadasTotal), cy: y(maxTeoricoCent), r: 4 }));
-      const c = sel <= ultima.numero ? (reales.find((r) => r.numero === sel)?.acumuladoCent ?? 0) : ultima.acumuladoCent + (sel - ultima.numero) * maxJornadaCent;
-      svg.append(s('line', { class: 'graf-guia', x1: x(sel), x2: x(sel), y1: ar, y2: alto - ab }));
-      svg.append(s('circle', { class: sel <= ultima.numero ? 'graf-punto' : 'graf-punto prevision', cx: x(sel), cy: y(c), r: 6 }));
-    },
-  });
-}
-
 /**
  * Penalización por jornada de un participante (barras) en las N jornadas de la temporada.
  * @param {{ numero: number, importeCent: number }[]} serie jornadas publicadas

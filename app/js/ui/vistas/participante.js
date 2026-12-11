@@ -33,7 +33,7 @@ export function vistaParticipante(m, id) {
     h('div', { class: 'rejilla-2' },
       h('section', { class: 'tarjeta' },
         h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Puntos')),
-        vacio({ icono: 'trending-up', titulo: 'Esperando los puntos', texto: 'Evolución, media, mejor y peor jornada y victorias.', fantasma: 3 })),
+        vacio({ icono: 'trending-up', titulo: 'Esperando los puntos' })),
       h('section', { class: 'tarjeta' },
         h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Penalizaciones')),
         h('ol', { class: 'lista-jornadas' }, serie.filter((x) => x.importeCent > 0).map((x) => h('li', null,

@@ -1,4 +1,4 @@
-import { h, icono, euros, vacio, cabecera, avatar } from '../dom.js';
+import { h, icono, euros, vacio, cabecera, avatar, rankingPuntos } from '../dom.js';
 
 /** Pestañas accesibles (role=tablist) sin cambiar el hash. */
 export function pestanas(id, opciones, inicial = 0) {
@@ -50,14 +50,16 @@ function cuentas(m) {
       h('tbody', null, m.eco.filas.map((f) => h('tr', null, h('th', { scope: 'row' }, m.nombre(f.participanteId)), celdas(f)))))));
 }
 
-export function vistaClasificacion(m, inicial = 0) {
+/** Pestaña inicial: Puntos en cuanto existan; mientras tanto, Penalizaciones. */
+export function vistaClasificacion(m, inicial = m.hayPuntos ? 0 : 1) {
   return h('section', { class: 'vista' },
     cabecera('Clasificación', `Jornada ${m.publicadas} de ${m.temporada.jornadasTotal}`),
     ...pestanas('clasif', [
       {
         texto: 'Puntos', icono: 'trophy',
-        contenido: () => h('div', { class: 'tarjeta tarjeta-destacada' },
-          vacio({ icono: 'trophy', titulo: 'Esperando los puntos', texto: 'La clasificación por puntos aparecerá en cuanto se carguen las jornadas.', fantasma: 8 })),
+        contenido: () => (m.hayPuntos
+          ? h('div', { class: 'tarjeta tarjeta-destacada' }, rankingPuntos(m))
+          : h('div', { class: 'tarjeta' }, vacio({ icono: 'trophy', titulo: 'Esperando los puntos' }))),
       },
       {
         texto: 'Penalizaciones', icono: 'wallet',

@@ -1,5 +1,4 @@
-import { h, icono, euros, chip, cabecera, avatar } from '../dom.js';
-import { graficoBote } from '../graficos.js';
+import { h, icono, euros, cabecera, avatar } from '../dom.js';
 
 function nombres(m, ids) {
   return ids.map((id) => m.nombre(id)).join(', ');
@@ -82,11 +81,12 @@ function comparador(m) {
 function penalizadasPorJornadas(m) {
   const filas = [...m.eco.filas].sort((a, b) => b.jornadasPenalizado - a.jornadasPenalizado || m.nombre(a.participanteId).localeCompare(m.nombre(b.participanteId)));
   return h('section', { class: 'tarjeta' },
-    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Jornadas penalizadas')),
+    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Jornadas penalizadas'),
+      h('div', { class: 'leyenda' }, h('span', null, h('i', { class: 'muestra muestra-pen' }), 'Penalizado'), h('span', null, h('i', { class: 'muestra' }), 'Sin penalización'))),
     h('ol', { class: 'puntos-lista' }, filas.map((f) => h('li', null,
       h('a', { href: `#participante-${f.participanteId}` }, m.nombre(f.participanteId)),
       h('span', { class: 'puntitos', 'aria-label': `${f.jornadasPenalizado} de ${m.publicadas}` },
-        m.evol.get(f.participanteId).map((x) => h('i', { class: x.importeCent ? 'on' : '' }))),
+        m.evol.get(f.participanteId).map((x) => h('i', { class: x.importeCent ? 'on' : '', title: `J${x.numero}` }))),
       h('b', null, String(f.jornadasPenalizado))))));
 }
 
@@ -100,9 +100,5 @@ export function vistaEstadisticas(m) {
       tarjetaDato({ m, ic: 'shield-check', titulo: 'Menos penalizado', ids: min.ids, valor: euros(min.valor), sub: `${m.filaEco.get(min.ids[0]).jornadasPenalizado} jornadas penalizadas` }),
       tarjetaDato({ m, ic: 'zap', titulo: 'Racha más larga sin penalización', ids: racha.ids, valor: `${racha.max} jornadas`, sub: racha.sub }),
       tarjetaPendiente()),
-    h('section', { class: 'tarjeta' },
-      h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Evolución del bote'),
-        h('div', { class: 'leyenda' }, h('span', null, h('i', { class: 'linea-real' }), 'Acumulado'), h('span', null, h('i', { class: 'linea-prev' }), 'Máximo posible'))),
-      graficoBote({ bote: m.bote, jornadasTotal: m.temporada.jornadasTotal, maxTeoricoCent: m.prev.boteBrutoMaxTeoricoCent, maxJornadaCent: m.maxJornadaCent })),
     h('div', { class: 'rejilla-2' }, comparador(m), penalizadasPorJornadas(m)));
 }

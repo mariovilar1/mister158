@@ -2,7 +2,7 @@
  * Construcción segura del DOM: todo texto entra como nodo de texto (nunca innerHTML).
  * @module ui/dom
  */
-import { formatearEuros } from '../dominio/index.js';
+import { formatearEuros, formatearPuntos, puntosACentesimas } from '../dominio/index.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -54,15 +54,11 @@ export function avatar(p, tam = 'm') {
 
 export const euros = (cent) => formatearEuros(cent);
 
-/** Estado vacío breve para datos todavía no disponibles. */
-export function vacio({ icono: ic = 'hourglass', titulo, texto, fantasma = 0 }) {
+/** Estado vacío compacto para datos todavía no disponibles. */
+export function vacio({ icono: ic = 'hourglass', titulo, texto }) {
   return h('div', { class: 'vacio' },
-    fantasma ? h('div', { class: 'fantasma', 'aria-hidden': 'true' },
-      Array.from({ length: fantasma }, (_, i) => h('span', { estilo: { '--i': String(i) } }))) : null,
-    h('div', { class: 'vacio-cuerpo' },
-      h('span', { class: 'vacio-icono' }, icono(ic)),
-      h('h3', null, titulo),
-      texto ? h('p', null, texto) : null));
+    h('span', { class: 'vacio-icono' }, icono(ic)),
+    h('div', null, h('h3', null, titulo), texto ? h('p', null, texto) : null));
 }
 
 /** Cabecera de sección. */
@@ -77,4 +73,16 @@ export const chip = (texto, tipo = '') => h('span', { class: `chip ${tipo}` }, t
 export function enlaceParticipante(m, id, tam = 's') {
   const p = m.porId.get(id);
   return h('a', { class: 'persona', href: `#participante-${id}` }, avatar(p, tam), h('span', null, p.nombre));
+}
+
+/** Puntos sin decimales innecesarios (D7). */
+export const puntos = (valor) => formatearPuntos(puntosACentesimas(valor));
+
+/** Ranking por puntos de la clasificación general (posición, persona, puntos, diferencia). */
+export function rankingPuntos(m, limite = Infinity) {
+  return h('ol', { class: 'ranking ranking-puntos' }, m.general.filas.slice(0, limite).map((f) => h('li', null,
+    h('span', { class: 'pos' }, String(f.posicion)),
+    h('a', { class: 'ranking-persona', href: `#participante-${f.participanteId}` }, avatar(m.porId.get(f.participanteId), 's'), m.nombre(f.participanteId)),
+    h('span', { class: 'ranking-extra' }, f.diferenciaLider ? `−${puntos(f.diferenciaLider)}` : ''),
+    h('span', { class: 'importe' }, puntos(f.puntos)))));
 }

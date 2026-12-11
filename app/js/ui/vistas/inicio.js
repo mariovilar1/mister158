@@ -1,4 +1,4 @@
-import { h, icono, euros, vacio, chip, enlaceParticipante, avatar } from '../dom.js';
+import { h, icono, euros, vacio, enlaceParticipante, avatar, rankingPuntos } from '../dom.js';
 
 /** Tira de 38 casillas: una por jornada (publicada, siguiente o pendiente). */
 export function tiraTemporada(m) {
@@ -20,28 +20,11 @@ function hero(m) {
         h('div', null,
           h('span', { class: 'hero-num' }, String(m.publicadas)),
           h('span', { class: 'hero-de' }, ` / ${total}`),
-          h('p', { class: 'hero-et' }, 'jornadas')),
-        m.publicadas < total ? h('p', { class: 'hero-datos' }, 'Próxima ', h('b', null, `J${m.publicadas + 1}`)) : null),
+          h('p', { class: 'hero-et' }, 'Jornadas')),
+        h('div', { class: 'hero-bote' },
+          h('span', { class: 'hero-importe' }, euros(m.eco.totales.penalizadoCent)),
+          h('p', { class: 'hero-et' }, 'Bote'))),
       tiraTemporada(m)));
-}
-
-/** Bote: solo cifras con significado hoy. Las previsiones del campeón aparecen cuando hay líder único. */
-function bote(m) {
-  const p = m.prev;
-  const cerrada = m.temporada.estado === 'cerrada';
-  return h('section', { class: 'kpis', 'aria-label': 'Bote' },
-    h('article', { class: 'kpi kpi-principal' },
-      h('p', { class: 'kpi-et' }, icono('receipt', 'ic ic-s'), 'Bote acumulado'),
-      h('p', { class: 'kpi-valor' }, euros(p.penalizadoRealCent)),
-      p.recaudadoCent === 0
-        ? h('p', { class: 'kpi-nota' }, chip('Sin cobrar', 'chip-aviso'), ' Se paga al final de la temporada')
-        : h('p', { class: 'kpi-nota' }, `Cobrado: ${euros(p.recaudadoCent)}`)),
-    cerrada ? null : h('article', { class: 'kpi' },
-      h('p', { class: 'kpi-et' }, icono('trending-up', 'ic ic-s'), 'Bote máximo a final de temporada'),
-      h('p', { class: 'kpi-valor kpi-valor-sec' }, euros(p.boteBrutoMaxTeoricoCent)),
-      p.previsionNetaCenaCent !== null
-        ? h('p', { class: 'kpi-nota' }, `Para la cena, descontando al líder: ${euros(p.previsionNetaCenaCent)}`)
-        : null));
 }
 
 function ultimaJornada(m) {
@@ -57,11 +40,13 @@ function ultimaJornada(m) {
       h('span', { class: `importe ${p.importeCent >= 500 ? 'importe-max' : ''}` }, euros(p.importeCent))))));
 }
 
+/** Top 5 por puntos cuando existan; si no, estado vacío compacto. */
 function clasificacionDeportiva(m) {
-  if (m.hayPuntos) return null; // la implementación definitiva muestra aquí la tabla por puntos
-  return h('section', { class: 'tarjeta tarjeta-destacada' },
-    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Clasificación')),
-    vacio({ icono: 'trophy', titulo: 'Esperando los puntos', fantasma: 4 }));
+  const cab = h('div', { class: 'tarjeta-cab' },
+    h('h2', null, 'Clasificación'),
+    m.hayPuntos ? h('a', { class: 'mas', href: '#clasificacion' }, 'Ver', icono('chevron-right', 'ic ic-s')) : null);
+  if (!m.hayPuntos) return h('section', { class: 'tarjeta' }, cab, vacio({ icono: 'trophy', titulo: 'Esperando los puntos' }));
+  return h('section', { class: 'tarjeta tarjeta-destacada' }, cab, rankingPuntos(m, 5));
 }
 
 function economicaResumida(m) {
@@ -81,7 +66,6 @@ function economicaResumida(m) {
 export function vistaInicio(m) {
   return h('section', { class: 'vista vista-inicio' },
     hero(m),
-    bote(m),
     h('div', { class: 'rejilla-2' }, clasificacionDeportiva(m), ultimaJornada(m)),
     economicaResumida(m));
 }

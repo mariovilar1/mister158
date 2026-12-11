@@ -1,6 +1,12 @@
-import { h, icono, euros, vacio, chip, cabecera, enlaceParticipante } from '../dom.js';
+import { h, icono, euros, vacio, chip, cabecera, enlaceParticipante, avatar, puntos } from '../dom.js';
 
 const totalJornada = (j) => j.penalizaciones.reduce((t, p) => t + p.importeCent, 0);
+
+/** Ganadores de una jornada (posición 1; puede haber empate) o null si aún no hay puntos. */
+function ganadores(m, numero) {
+  const c = m.porJornada.get(numero);
+  return c ? c.filas.filter((f) => f.posicion === 1).map((f) => f.participanteId) : null;
+}
 
 export function vistaJornadas(m) {
   const siguiente = m.publicadas + 1;
@@ -8,27 +14,41 @@ export function vistaJornadas(m) {
     cabecera('Jornadas', `${m.publicadas} de ${m.temporada.jornadasTotal} jugadas`),
     h('ol', { class: 'jornadas-rejilla' }, m.jornadas.map((j) => {
       const pub = j.estado === 'publicada';
+      const gan = pub ? ganadores(m, j.numero) : null;
+      const textoGan = gan ? (gan.length === 1 ? m.nombre(gan[0]) : 'Empate') : null;
       return h('li', null, h('a', {
         href: `#jornada-${j.numero}`,
         class: `jornada-casilla ${pub ? 'hecha' : ''} ${j.numero === siguiente ? 'siguiente' : ''}`,
-        'aria-label': pub ? `Jornada ${j.numero}, ${euros(totalJornada(j))}` : `Jornada ${j.numero}, pendiente`,
+        'aria-label': `Jornada ${j.numero}, ${pub ? (textoGan ? `ganador: ${gan.map((id) => m.nombre(id)).join(', ')}` : 'jugada') : j.numero === siguiente ? 'próxima' : 'pendiente'}`,
       },
       h('span', { class: 'jc-num' }, `J${j.numero}`),
-      h('span', { class: 'jc-dato' }, pub ? euros(totalJornada(j)) : j.numero === siguiente ? 'Próxima' : '')));
+      gan ? h('span', { class: 'jc-dato' }, icono('trophy', 'ic ic-xs'), textoGan)
+        : j.numero === siguiente ? h('span', { class: 'jc-dato' }, 'Próxima') : null));
     })));
+}
+
+function puntosJornada(m, j) {
+  const c = m.porJornada.get(j.numero);
+  if (!c) return vacio({ icono: 'list-ordered', titulo: 'Puntos pendientes' });
+  return h('ol', { class: 'ranking ranking-puntos' }, c.filas.map((f) => h('li', null,
+    h('span', { class: 'pos' }, String(f.posicion)),
+    h('a', { class: 'ranking-persona', href: `#participante-${f.participanteId}` }, avatar(m.porId.get(f.participanteId), 's'), m.nombre(f.participanteId)),
+    h('span', { class: 'ranking-extra' }),
+    h('span', { class: 'importe' }, puntos(f.puntos)))));
 }
 
 function detallePublicada(m, j) {
   const pen = [...j.penalizaciones].sort((a, b) => b.importeCent - a.importeCent || m.nombre(a.participanteId).localeCompare(m.nombre(b.participanteId)));
-  return h('div', { class: 'rejilla-2' },
-    h('section', { class: 'tarjeta' },
-      h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Penalizaciones'), chip(euros(totalJornada(j)), 'chip-lima')),
-      h('ol', { class: 'podio-cola' }, pen.map((p) => h('li', null,
-        enlaceParticipante(m, p.participanteId),
-        h('span', { class: `importe ${p.importeCent >= 500 ? 'importe-max' : ''}` }, euros(p.importeCent)))))),
-    h('section', { class: 'tarjeta' },
-      h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Puntos')),
-      vacio({ icono: 'list-ordered', titulo: 'Puntos pendientes', fantasma: 4 })));
+  const tarjetaPuntos = h('section', { class: 'tarjeta' },
+    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Puntos')),
+    puntosJornada(m, j));
+  const tarjetaPen = h('section', { class: 'tarjeta' },
+    h('div', { class: 'tarjeta-cab' }, h('h2', null, 'Penalizaciones'), chip(euros(totalJornada(j)), 'chip-pen')),
+    h('ol', { class: 'podio-cola' }, pen.map((p) => h('li', null,
+      enlaceParticipante(m, p.participanteId),
+      h('span', { class: `importe ${p.importeCent >= 500 ? 'importe-max' : ''}` }, euros(p.importeCent))))));
+  // Con puntos, el resultado deportivo va primero.
+  return h('div', { class: 'rejilla-2' }, ...(m.porJornada.has(j.numero) ? [tarjetaPuntos, tarjetaPen] : [tarjetaPen, tarjetaPuntos]));
 }
 
 export function vistaJornada(m, numero) {

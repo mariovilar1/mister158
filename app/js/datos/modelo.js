@@ -3,8 +3,8 @@
  * @module datos/modelo
  */
 import {
-  resumenEconomico, previsionBote, clasificacionGeneral, evolucionPenalizaciones, evolucionBote,
-  rachasSinPenalizacion, posicionesEconomicas, extremos, REGLA_2026_27, totalPorJornadaCent,
+  resumenEconomico, clasificacionGeneral, clasificacionJornada, evolucionPenalizaciones,
+  rachasSinPenalizacion, posicionesEconomicas, extremos, REGLA_2026_27, tienePuntos,
 } from '../dominio/index.js';
 
 export function construirModelo({ temporada, participantes, jornadas, pagos }) {
@@ -21,19 +21,18 @@ export function construirModelo({ temporada, participantes, jornadas, pagos }) {
     jornadas,
     publicadas: publicadas.length,
     ultima: publicadas.sort((a, b) => b.numero - a.numero)[0] ?? null,
-    hayPuntos: jornadas.some((j) => Array.isArray(j.puntuaciones) && j.puntuaciones.length > 0),
+    hayPuntos: jornadas.some(tienePuntos),
+    // Clasificación de cada jornada con puntos (para el ganador y el detalle). Sin puntos no hay entrada.
+    porJornada: new Map(jornadas.filter(tienePuntos).map((j) => [j.numero, clasificacionJornada(j, plantilla)])),
     eco,
     filaEco,
-    prev: previsionBote({ temporada, plantilla, jornadas, pagos }),
     general: clasificacionGeneral(jornadas, plantilla),
     evol: evolucionPenalizaciones(jornadas, plantilla),
-    bote: evolucionBote(jornadas),
     rachas: rachasSinPenalizacion(jornadas, plantilla),
     posEco: posicionesEconomicas(eco.filas),
     extremosPen: extremos(eco.filas, (f) => f.penalizadoCent),
     extremosVeces: extremos(eco.filas, (f) => f.jornadasPenalizado),
     regla: REGLA_2026_27,
-    maxJornadaCent: totalPorJornadaCent(REGLA_2026_27),
     nombre: (id) => porId.get(id)?.nombre ?? id,
   };
 }
