@@ -8,6 +8,7 @@
 import { agruparPorPuntos, validarPuntuacionesCompletas } from './puntuaciones.js';
 import { centesimasAPuntos } from './puntos.js';
 import { tienePuntos } from './jornadas.js';
+import { gruposDePosicion } from './penalizaciones.js';
 
 /** Posición de cada participante (ranking "1-2-2-4") a partir de un mapa id -> centésimas. */
 function rankingDesdeTotales(totales) {
@@ -19,6 +20,7 @@ function rankingDesdeTotales(totales) {
 
 /**
  * Clasificación de una jornada con sus penalizaciones.
+ * D11: quien no puntúa por saldo negativo ocupa las últimas posiciones (las mismas que para penalizar).
  * @param {import('./jornadas.js').Jornada} jornada
  * @param {string[]} plantilla
  */
@@ -31,9 +33,13 @@ export function clasificacionJornada(jornada, plantilla) {
     };
   }
   const validas = validarPuntuacionesCompletas(jornada.puntuaciones, plantilla);
-  const pos = rankingDesdeTotales(new Map(validas.map((p) => [p.participanteId, p.centesimas])));
+  const pos = new Map();
+  for (const g of gruposDePosicion(validas)) for (const id of g.ids) pos.set(id, g.posicionDesde);
   const filas = validas
-    .map((p) => ({ participanteId: p.participanteId, puntos: p.puntos, posicion: pos.get(p.participanteId), penalizacionCent: penal.get(p.participanteId) ?? 0 }))
+    .map((p) => ({
+      participanteId: p.participanteId, puntos: p.puntos, saldoNegativo: p.saldoNegativo === true,
+      posicion: pos.get(p.participanteId), penalizacionCent: penal.get(p.participanteId) ?? 0,
+    }))
     .sort((a, b) => a.posicion - b.posicion || a.participanteId.localeCompare(b.participanteId));
   return { conPuntos: true, filas };
 }

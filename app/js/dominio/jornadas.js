@@ -23,6 +23,10 @@ import { validarPuntuacionesCompletas } from './puntuaciones.js';
  * }} Jornada
  */
 
+/** Puntuación guardable: sin centésimas internas; saldoNegativo solo si es true (D11). */
+const soloPuntuacion = ({ participanteId, puntos, saldoNegativo }) =>
+  (saldoNegativo === true ? { participanteId, puntos, saldoNegativo: true } : { participanteId, puntos });
+
 export const ORIGEN = Object.freeze({ HISTORICO: 'historico', CALCULADO: 'calculado' });
 
 /** Jornada vacía, sin puntos ni penalizaciones. */
@@ -88,7 +92,7 @@ export function publicarJornada(jornada, puntuaciones, plantilla, regla = REGLA_
     ...jornada,
     estado: 'publicada',
     origen: ORIGEN.CALCULADO,
-    puntuaciones: validas.map(({ participanteId, puntos }) => ({ participanteId, puntos })),
+    puntuaciones: validas.map(soloPuntuacion),
     penalizaciones: r.penalizaciones.map(({ participanteId, importeCent }) => ({ participanteId, importeCent })),
     reglaId: r.reglaId,
   };
@@ -117,7 +121,7 @@ export function anadirPuntosAJornadaHistorica(jornada, puntuaciones, plantilla, 
   const validas = validarPuntuacionesCompletas(puntuaciones, plantilla);
   const calculo = calcularPenalizaciones(validas, plantilla, regla);
   return {
-    jornada: { ...jornada, puntuaciones: validas.map(({ participanteId, puntos }) => ({ participanteId, puntos })) },
+    jornada: { ...jornada, puntuaciones: validas.map(soloPuntuacion) },
     discrepancias: compararPenalizaciones(jornada.penalizaciones, calculo.penalizaciones),
   };
 }

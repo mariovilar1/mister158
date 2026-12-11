@@ -32,7 +32,8 @@ function puntosJornada(m, j) {
   if (!c) return vacio({ icono: 'list-ordered', titulo: 'Puntos pendientes' });
   return h('ol', { class: 'ranking ranking-puntos' }, c.filas.map((f) => h('li', null,
     h('span', { class: 'pos' }, String(f.posicion)),
-    h('a', { class: 'ranking-persona', href: `#participante-${f.participanteId}` }, avatar(m.porId.get(f.participanteId), 's'), m.nombre(f.participanteId)),
+    h('a', { class: 'ranking-persona', href: `#participante-${f.participanteId}` }, avatar(m.porId.get(f.participanteId), 's'), m.nombre(f.participanteId),
+      f.saldoNegativo ? h('span', { class: 'chip chip-pen chip-sn', title: 'Saldo negativo: no puntúa' }, 'SN') : null),
     h('span', { class: 'ranking-extra' }),
     h('span', { class: 'importe' }, puntos(f.puntos)))));
 }

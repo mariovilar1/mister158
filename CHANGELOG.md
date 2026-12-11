@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (saldo negativo, D11)
+- Motor: `saldoNegativo` por puntuación; quien no puntúa por saldo negativo queda último y, si son varios, empatan en
+  la cola (`gruposDePosicion`, `posicionesDeJornada`, `calcularPenalizaciones`, `clasificacionJornada`).
+- Migración `20261211185453_saldo_negativo` (columna `puntuaciones.saldo_negativo`) y prueba pgTAP 06.
+- Panel: casilla «SN» en el editor; importación con `-4 SN`; exportación CSV con la misma marca.
+- Web pública: etiqueta «SN» en la clasificación de la jornada.
+- Pruebas unitarias (`tests/unit/saldo-negativo.test.js`) y de interfaz del editor y la importación.
+- D11, D12 (sin sincronización automática con Mister) y A19 en `docs/DECISIONES.md`; regla en `docs/REGLAMENTO.md`.
+
 ### Añadido (fase 5)
 - Panel de administración en `#admin`: acceso con contraseña y TOTP (alta con QR, verificación, segundo dispositivo),
   cierre y caducidad de sesión; editor de jornadas con vista previa y confirmación al editar; importación masiva

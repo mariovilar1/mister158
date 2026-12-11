@@ -12,6 +12,8 @@ Estados: **Aprobada** (por Mario), **Propuesta** (aplicada de forma reversible, 
 | D6 | 11/12/2026 | Plantilla fija por temporada; desactivación excepcional sin borrar histórico ni consecuencias automáticas | Aprobada con ajustes |
 | D7 | 11/12/2026 | Puntos decimales exactos (hasta 2 decimales, con signo); empate por igualdad exacta | Aprobada con ajustes |
 | D8 | 11/12/2026 | Con un participante desactivado no se publican jornadas nuevas. Regla de fondo para abandonos | Medida aprobada; regla pendiente |
+| D11 | 11/12/2026 | Saldo negativo: quien no puntúa por saldo negativo queda último a efectos de penalizaciones; varios, empatados en la cola | Aprobada |
+| D12 | 11/12/2026 | Sin sincronización automática con Mister: puntos por el editor o la importación masiva | Aprobada |
 | A1 | 11/12/2026 | Arquitectura del plan técnico (ES modules sin bundler, Pages vía Actions, Supabase Free) | Aprobada |
 | A2 | 11/12/2026 | Motor de reglas puro en `app/js/dominio/` con `node --test`, sin dependencias | Aplicada |
 | A3 | 11/12/2026 | Penalizaciones guardadas como instantánea al publicar cada jornada | Aplicada |
@@ -24,6 +26,7 @@ Estados: **Aprobada** (por Mario), **Propuesta** (aplicada de forma reversible, 
 | A10 | 11/12/2026 | Proyecto Supabase `mister158` en eu-west-3 (París), plan Free, separado de NTL | Aplicada |
 | A11 | 11/12/2026 | El nombre del archivo de migración usa la versión registrada en remoto (`20261211124650`) | Aplicada |
 | A12 | 11/12/2026 | Avisos de Supabase aceptados: tablas `private` sin políticas (denegación total intencionada) y protección de contraseñas filtradas (solo plan Pro) | Aceptada |
+| A19 | 11/12/2026 | Estado de saldo negativo como columna booleana de `puntuaciones`; funciones con la misma firma | Aplicada (remoto `20261211185453`) |
 
 ## Detalle
 
@@ -216,3 +219,34 @@ correcciones, y autoriza el desarrollo definitivo de la fase 4:
 - **Recuperación de acceso:** desde el panel de Supabase (contraseña y factores), no desde la web: evita un canal de
   recuperación atacable. Se recomienda un segundo dispositivo TOTP de respaldo.
 - **Tras publicar** el editor pasa a la siguiente jornada pendiente (la operación más frecuente).
+
+### D11 — Saldo negativo (Mario, 11/12/2026)
+Cuando Mister indica que un participante tiene saldo negativo y no puntúa, ocupa la última posición a efectos de
+penalizaciones, sea cual sea su puntuación. Si son varios, empatan entre sí en las últimas posiciones y se aplica el
+reparto y redondeo de siempre (D1): 1 → 5 €; 2 → 4,50 €; 3 → 4 €; 4 → 3,50 €; 5 → 2,80 € cada uno. Los demás se
+ordenan por puntos. La clasificación general usa los puntos efectivos que contabiliza Mister.
+- Numeración: D9 ya era la simplificación de la navegación pública.
+- Se distinguen cuatro cosas: **puntos efectivos** (los que se guardan y suman en la general), **estado de saldo
+  negativo** (`saldoNegativo` / `saldo_negativo`), **posición para penalizar** (`posicionesDeJornada`, la misma que
+  muestra la clasificación de la jornada) y **puntos de la plantilla**, que no se registran porque Mister no los
+  muestra cuando el participante no puntúa. Un 0 legítimo y un «no puntúa» se distinguen por el estado, nunca por
+  los puntos.
+- Motor: `gruposDePosicion`, `posicionesDeJornada`, `calcularPenalizaciones` y `clasificacionJornada`. El
+  identificador de regla no cambia: sin marcas de saldo negativo el resultado es idéntico al anterior.
+- Panel: casilla «SN» por participante en el editor; en la importación, celda `-4 SN`; la exportación CSV usa la
+  misma marca. Web pública: etiqueta «SN» en la clasificación de la jornada.
+- No altera el histórico J1–J15 (D3): en las jornadas históricas se guardan los puntos y el estado, y las
+  penalizaciones originales se conservan.
+
+### D12 — Sin sincronización automática con Mister (Mario, 11/12/2026)
+Se estudió leer Mister con sus endpoints internos (informe: https://claude.ai/artifact/WWMHY6SUUKiqZPrQapFemf). Mario
+lo descarta: el riesgo para la cuenta, la posible suspensión y el mantenimiento de una integración no oficial no
+compensan 12 puntuaciones por semana. Los puntos se introducen con el editor o con la importación masiva (Mario
+extrae los datos de capturas de Mister). No se conserva código de sincronización ni gestión de sesiones externas.
+
+### A19 — Saldo negativo en la base de datos (11/12/2026)
+Migración `20261211185453_saldo_negativo`: columna `puntuaciones.saldo_negativo boolean not null default false` y
+`publicar_jornada` / `anadir_puntos_historicos` con la misma firma, que leen `saldo_negativo` de cada elemento (si
+falta, `false`; si no es booleano, error). Así la web y el panel anteriores siguen funcionando con la migración ya
+aplicada. Al revés no: la web nueva lee la columna, por lo que la migración se aplicó antes de fusionar (11/12/2026,
+autorizada por Mario; versión remota `20261211185453`, nombre del archivo igualado según A11). Prueba pgTAP 06.

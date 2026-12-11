@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 11/12/2026.
+Última actualización: 11/12/2026 (saldo negativo, D11).
 
 ## Hecho
 - **Fases 0 y 1:** repositorio, documentación, CI y motor de reglas (PR #1).
@@ -41,7 +41,19 @@ obligatoria para escribir). Mario aún no tiene factor TOTP: lo dará de alta en
   `app/` leyendo Supabase (A16), pruebas Playwright y lectura real en la CI, despliegue en Pages preparado (A17).
   Cobertura de las 33 funcionalidades en `docs/PROTOTIPO.md`.
 
+- **Saldo negativo (D11) y sin sincronización (D12), 11/12/2026:** regla D11 en el motor, el editor (casilla SN), la
+  importación y la exportación (`-4 SN`) y la web pública. Migración `20261211185453_saldo_negativo` **aplicada en
+  `mister158`** con autorización de Mario (11/12/2026); texto idéntico al del repositorio (md5 sin el salto final).
+  Verificación en remoto (bloque revertido, 0 filas residuales): 12 participantes, 38 jornadas, 15 publicadas,
+  61 penalizaciones, bote 209,95 €, 0 puntuaciones, 0 pagos; 0 tablas sin RLS, 32 políticas, 0 `SECURITY DEFINER` en
+  `public`; anon, otro usuario con aal2 y el admin con aal1 no escriben (42501); el admin con aal2 publica una J16 con
+  tres saldos negativos (4 € cada uno, posiciones 10–12) y un 0 legítimo (9.º, 2 €), y guarda J1 con once 0
+  legítimos y un 0 con saldo negativo sin tocar sus 14 €; `saldo_negativo` no booleano se rechaza (P0001) y sin la
+  clave vale `false`. Avisos de Supabase sin cambios (A12). D12: sincronización automática con Mister descartada.
+
 ## Siguiente paso propuesto
+0. **Cargar J1–J15:** Mario fusiona el PR de D11 y carga las 180 puntuaciones con **Importar** (marca `SN` si
+   procede). Las discrepancias con el histórico se muestran; el histórico no cambia (D3).
 1. **Fase 5 (PR #7, fusionado; migración aplicada):** panel de administración (A18). Pendiente: Mario configura su
    TOTP y carga J1–J15 (`docs/ADMINISTRACION.md`).
 2. Borrar la vista previa temporal del prototipo de la fase 4 (con confirmación de Mario).

@@ -5,10 +5,15 @@
  *  - Participantes en filas:  Participante | J1 | J2 | ...      (una fila por participante)
  * Separador: tabulador (Excel), punto y coma o coma. Decimales con coma o punto ("12,5" o "12.5");
  * con separador coma, los decimales deben ir con punto. Una celda vacía es un dato que falta (nunca un cero).
+ * Saldo negativo (D11): la celda lleva los puntos efectivos seguidos de «SN» («-4 SN», «0 SN»). La marca es un
+ * estado, no un valor: sin ella, un 0 es una puntuación legítima.
  * @module dominio/importacion
  */
 import { puntosACentesimas, centesimasAPuntos } from './puntos.js';
 import { anadirPuntosAJornadaHistorica, publicarJornada, ORIGEN } from './jornadas.js';
+
+/** Marca de saldo negativo en una celda importada (D11). */
+export const MARCA_SALDO_NEGATIVO = 'SN';
 
 const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 
@@ -36,11 +41,27 @@ export function resolverParticipante(etiqueta, participantes) {
 }
 
 /**
+ * Lee una celda: puntos («38,5», «-3») o puntos con marca de saldo negativo («-4 SN»). null si no es válida.
+ * @param {string} valor
+ * @returns {{ puntos: number, saldoNegativo: boolean } | null}
+ */
+export function leerCelda(valor) {
+  const m = /^(.*?)\s*(sn)?$/i.exec(String(valor ?? '').trim());
+  const numero = m[1].trim();
+  if (numero === '') return null;
+  try {
+    return { puntos: centesimasAPuntos(puntosACentesimas(numero)), saldoNegativo: m[2] !== undefined };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Convierte el texto pegado en jornadas con puntos. No lanza: devuelve errores legibles por celda.
  * @param {string} texto
  * @param {{ id: string, nombre: string, iniciales?: string }[]} participantes plantilla de la temporada
  * @param {number} jornadasTotal
- * @returns {{ jornadas: { numero: number, puntuaciones: { participanteId: string, puntos: number }[] }[], errores: string[] }}
+ * @returns {{ jornadas: { numero: number, puntuaciones: { participanteId: string, puntos: number, saldoNegativo?: true }[] }[], errores: string[] }}
  */
 export function analizarPuntosPegados(texto, participantes, jornadasTotal) {
   const errores = [];
@@ -65,17 +86,20 @@ export function analizarPuntosPegados(texto, participantes, jornadasTotal) {
     if (c && etiquetaCol[i] === null) errores.push(`Columna «${c}» no reconocida.`);
   });
 
-  /** @type {Map<number, Map<string, number>>} */
+  /** @type {Map<number, Map<string, { puntos: number, saldoNegativo: boolean }>>} */
   const datos = new Map();
   const poner = (numero, participanteId, valor, donde) => {
     if (numero < 1 || numero > jornadasTotal) { errores.push(`${donde}: la jornada ${numero} no existe.`); return; }
     if (valor === '') return; // falta el dato: se informará como incompleto
-    let cent;
-    try { cent = puntosACentesimas(valor); } catch { errores.push(`${donde}: «${valor}» no es un número válido (máx. 2 decimales).`); return; }
+    const celda = leerCelda(valor);
+    if (celda === null) {
+      errores.push(`${donde}: «${valor}» no es un número válido (máx. 2 decimales; saldo negativo: «-4 SN»).`);
+      return;
+    }
     if (!datos.has(numero)) datos.set(numero, new Map());
     const j = datos.get(numero);
     if (j.has(participanteId)) { errores.push(`${donde}: dato repetido.`); return; }
-    j.set(participanteId, centesimasAPuntos(cent));
+    j.set(participanteId, celda);
   };
   for (const [f, fila] of celdas.slice(1).entries()) {
     const clave = etiquetaFila(fila[0]);
@@ -91,7 +115,11 @@ export function analizarPuntosPegados(texto, participantes, jornadasTotal) {
   const jornadas = [...datos.entries()].sort(([a], [b]) => a - b).map(([numero, mapa]) => {
     const faltan = participantes.filter((p) => !mapa.has(p.id)).map((p) => p.nombre);
     if (faltan.length) errores.push(`J${numero}: faltan los puntos de ${faltan.join(', ')}.`);
-    return { numero, puntuaciones: [...mapa].map(([participanteId, puntos]) => ({ participanteId, puntos })) };
+    return {
+      numero,
+      puntuaciones: [...mapa].map(([participanteId, { puntos, saldoNegativo }]) =>
+        (saldoNegativo ? { participanteId, puntos, saldoNegativo: true } : { participanteId, puntos })),
+    };
   });
   return { jornadas: jornadas.filter((j) => j.puntuaciones.length === participantes.length), errores };
 }

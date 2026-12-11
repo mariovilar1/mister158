@@ -19,7 +19,8 @@ Notas:
 
 ## 2. Introducir resultados (operación habitual)
 1. **Jornadas** abre directamente la próxima jornada pendiente.
-2. Escribe los puntos de los 12 (admite decimales con coma: `38,5`; negativos: `-3`).
+2. Escribe los puntos de los 12 (admite decimales con coma: `38,5`; negativos: `-3`). Si Mister indica «Saldo
+   negativo, no puntúa», escribe sus puntos y marca la casilla **SN**: queda último a efectos de penalizaciones (D11).
 3. Mientras escribes ves la posición y la penalización de cada uno y el total de la jornada.
 4. **Publicar jornada**. La web pública se actualiza al momento (clasificaciones y estadísticas).
 5. Para corregir una jornada ya publicada, elígela en la tira de números y pulsa **Guardar cambios**: el panel pide
@@ -31,6 +32,8 @@ Notas:
    participante y una columna por jornada, o un CSV con `;`.
 2. Rellena los puntos, selecciona la tabla en Excel, cópiala y pégala en el cuadro del panel.
 3. **Revisar** muestra, para cada jornada, qué se hará y si los puntos no cuadran con las penalizaciones históricas.
+   Saldo negativo (D11): si Mister marca «Saldo negativo, no puntúa», escribe los puntos que muestra Mister seguidos
+   de `SN` (`-4 SN`). Sin la marca, un 0 es una puntuación normal.
 4. **Guardar**: en J1–J15 se guardan los puntos y **se conservan siempre las penalizaciones originales** (D3). Las
    discrepancias se muestran, nunca se sobrescriben. Una jornada con algún dato vacío o inválido no se guarda.
 

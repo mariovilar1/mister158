@@ -179,9 +179,10 @@ function exportar(ctx) {
     const filas = [['jornada', 'participante', 'puntos', 'penalizacion_eur'].join(';')];
     for (const j of m.jornadas.filter((x) => x.estado === 'publicada')) {
       const pts = new Map((j.puntuaciones ?? []).map((p) => [p.participanteId, p.puntos]));
+      const sn = new Set((j.puntuaciones ?? []).filter((p) => p.saldoNegativo === true).map((p) => p.participanteId));
       const pen = new Map(j.penalizaciones.map((p) => [p.participanteId, p.importeCent]));
       for (const id of m.plantilla) {
-        filas.push([j.numero, m.nombre(id), pts.has(id) ? formatearPuntos(puntosACentesimas(pts.get(id))) : '', formatearEuros(pen.get(id) ?? 0, { simbolo: false })].join(';'));
+        filas.push([j.numero, m.nombre(id), pts.has(id) ? `${formatearPuntos(puntosACentesimas(pts.get(id)))}${sn.has(id) ? ' SN' : ''}` : '', formatearEuros(pen.get(id) ?? 0, { simbolo: false })].join(';'));
       }
     }
     descargar(`mister158-${m.temporada.id}-${sello}.csv`, `﻿${filas.join('\r\n')}\r\n`, 'text/csv;charset=utf-8');
