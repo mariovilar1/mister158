@@ -1,14 +1,17 @@
 /**
  * Clasificaciones por jornada y general.
  * Sin puntuaciones no hay clasificación: se devuelve null, nunca ceros.
+ * Las sumas y comparaciones se hacen en centésimas enteras (D7); la salida `puntos` es un número
+ * con como mucho 2 decimales, apto para formatearPuntos(puntosACentesimas(x)).
  * @module dominio/clasificacion
  */
 import { agruparPorPuntos, validarPuntuacionesCompletas } from './puntuaciones.js';
+import { centesimasAPuntos } from './puntos.js';
 import { tienePuntos } from './jornadas.js';
 
-/** Posición de cada participante (ranking "1-2-2-4") a partir de un mapa id -> puntos. */
+/** Posición de cada participante (ranking "1-2-2-4") a partir de un mapa id -> centésimas. */
 function rankingDesdeTotales(totales) {
-  const grupos = agruparPorPuntos([...totales].map(([participanteId, puntos]) => ({ participanteId, puntos })));
+  const grupos = agruparPorPuntos([...totales].map(([participanteId, centesimas]) => ({ participanteId, centesimas })));
   const posicion = new Map();
   for (const g of grupos) for (const id of g.ids) posicion.set(id, g.posicionDesde);
   return posicion;
@@ -28,7 +31,7 @@ export function clasificacionJornada(jornada, plantilla) {
     };
   }
   const validas = validarPuntuacionesCompletas(jornada.puntuaciones, plantilla);
-  const pos = rankingDesdeTotales(new Map(validas.map((p) => [p.participanteId, p.puntos])));
+  const pos = rankingDesdeTotales(new Map(validas.map((p) => [p.participanteId, p.centesimas])));
   const filas = validas
     .map((p) => ({ participanteId: p.participanteId, puntos: p.puntos, posicion: pos.get(p.participanteId), penalizacionCent: penal.get(p.participanteId) ?? 0 }))
     .sort((a, b) => a.posicion - b.posicion || a.participanteId.localeCompare(b.participanteId));
@@ -48,7 +51,7 @@ export function clasificacionGeneral(jornadas, plantilla) {
   const acumular = (lista) => {
     const tot = new Map(plantilla.map((id) => [id, 0]));
     for (const j of lista) {
-      for (const p of validarPuntuacionesCompletas(j.puntuaciones, plantilla)) tot.set(p.participanteId, tot.get(p.participanteId) + p.puntos);
+      for (const p of validarPuntuacionesCompletas(j.puntuaciones, plantilla)) tot.set(p.participanteId, tot.get(p.participanteId) + p.centesimas);
     }
     return tot;
   };
@@ -76,9 +79,9 @@ export function clasificacionGeneral(jornadas, plantilla) {
       const anterior = posicionAnterior ? posicionAnterior.get(id) : null;
       return {
         participanteId: id,
-        puntos: totales.get(id),
+        puntos: centesimasAPuntos(totales.get(id)),
         posicion: posicion.get(id),
-        diferenciaLider: maximo - totales.get(id),
+        diferenciaLider: centesimasAPuntos(maximo - totales.get(id)),
         posicionAnterior: anterior,
         cambio: anterior === null ? null : anterior - posicion.get(id),
       };

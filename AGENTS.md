@@ -9,9 +9,13 @@ Este archivo es la fuente única de normas para cualquier agente (Claude u otros
 
 ## Reglas de trabajo
 - Trabaja en una rama y abre un pull request. `main` es producción; nunca se hace push directo.
-- No des una tarea por terminada sin ejecutar `npm run check` y `npm test` en verde.
+- No des una tarea por terminada sin ejecutar `npm run check` y `npm test` en verde; si tocas SQL, también
+  `scripts/db-local/ejecutar.sh` y la CI de base de datos.
+- Cambios de esquema: una migración nueva en `supabase/migrations/` (nunca editar una ya aplicada en remoto), con
+  pruebas pgTAP. Si cambia el motor o el fixture, regenera `node scripts/generar-prueba-compatibilidad.js`.
 - Toda regla de negocio va en `app/js/dominio/` (puro, sin DOM ni red) y con pruebas en `tests/unit/`.
 - Importes siempre en **céntimos enteros** (`Number.isSafeInteger`). Nunca `parseFloat` ni `toFixed` para dinero.
+- Puntos: decimales exactos normalizados a centésimas con `puntosACentesimas`; nunca comparar floats sin normalizar.
 - Un dato desconocido es `null` o ausencia de fila, **nunca un cero**. No inventes puntuaciones, resultados ni reglas.
 - El histórico J1–J15 (`tests/fixtures/historico-2026-27.json`) es la fuente de verdad: no se recalcula ni se edita.
 - Sin dependencias nuevas salvo justificación en `docs/DECISIONES.md`. Las de ejecución se copian al repo con versión fija (sin CDN).

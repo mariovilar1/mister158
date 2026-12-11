@@ -3,8 +3,13 @@
  * Un dato desconocido es ausencia de puntuación, nunca un cero.
  * @module dominio/puntuaciones
  */
+import { centesimasAPuntos, puntosACentesimas } from './puntos.js';
 
-/** @typedef {{ participanteId: string, puntos: number }} Puntuacion */
+/**
+ * @typedef {{ participanteId: string, puntos: number | string }} Puntuacion
+ * puntos: decimal exacto con hasta 2 decimales (D7). Se normaliza a centésimas para operar.
+ * @typedef {{ participanteId: string, puntos: number, centesimas: number }} PuntuacionNormalizada
+ */
 
 export class DatosIncompletosError extends Error {
   constructor(mensaje, faltan = []) {
@@ -15,10 +20,10 @@ export class DatosIncompletosError extends Error {
 }
 
 /**
- * Comprueba que hay exactamente una puntuación entera por participante de la plantilla.
+ * Comprueba que hay exactamente una puntuación exacta por participante de la plantilla.
  * @param {Puntuacion[]} puntuaciones
  * @param {string[]} plantilla ids de los participantes de la temporada
- * @returns {Puntuacion[]} copia validada
+ * @returns {PuntuacionNormalizada[]} copia validada y normalizada
  */
 export function validarPuntuacionesCompletas(puntuaciones, plantilla) {
   if (!Array.isArray(puntuaciones)) throw new TypeError('puntuaciones debe ser una lista');
@@ -35,8 +40,10 @@ export function validarPuntuacionesCompletas(puntuaciones, plantilla) {
     if (p.puntos === null || p.puntos === undefined) {
       throw new DatosIncompletosError(`Falta la puntuación de "${p.participanteId}"`, [p.participanteId]);
     }
-    if (!Number.isSafeInteger(p.puntos)) {
-      throw new TypeError(`Los puntos de "${p.participanteId}" deben ser un entero (puede ser negativo)`);
+    try {
+      puntosACentesimas(p.puntos);
+    } catch (e) {
+      throw new TypeError(`Puntos de "${p.participanteId}": ${e.message}`);
     }
     vistos.add(p.participanteId);
   }
@@ -44,28 +51,32 @@ export function validarPuntuacionesCompletas(puntuaciones, plantilla) {
   if (faltan.length > 0) {
     throw new DatosIncompletosError(`Faltan puntuaciones de: ${faltan.join(', ')}`, faltan);
   }
-  return puntuaciones.map((p) => ({ participanteId: p.participanteId, puntos: p.puntos }));
+  return puntuaciones.map((p) => {
+    const centesimas = puntosACentesimas(p.puntos);
+    return { participanteId: p.participanteId, puntos: centesimasAPuntos(centesimas), centesimas };
+  });
 }
 
 /**
- * Agrupa por puntos. Devuelve grupos ordenados de mejor a peor, con la posición
- * (1 = primero) que ocupa cada grupo: ranking de competición "1-2-2-4".
+ * Agrupa por puntos exactos (empate = mismas centésimas). Devuelve grupos ordenados de mejor a peor,
+ * con la posición (1 = primero) que ocupa cada grupo: ranking de competición "1-2-2-4".
  * Dentro de un grupo, los ids se ordenan alfabéticamente para que el resultado sea determinista.
- * @param {Puntuacion[]} puntuaciones ya validadas
- * @returns {{ puntos: number, posicionDesde: number, posicionHasta: number, ids: string[] }[]}
+ * @param {{ participanteId: string, centesimas: number }[]} puntuaciones ya normalizadas
+ * @returns {{ centesimas: number, posicionDesde: number, posicionHasta: number, ids: string[] }[]}
  */
 export function agruparPorPuntos(puntuaciones) {
   const porPuntos = new Map();
   for (const p of puntuaciones) {
-    if (!porPuntos.has(p.puntos)) porPuntos.set(p.puntos, []);
-    porPuntos.get(p.puntos).push(p.participanteId);
+    if (!Number.isSafeInteger(p.centesimas)) throw new TypeError('agruparPorPuntos requiere centésimas enteras');
+    if (!porPuntos.has(p.centesimas)) porPuntos.set(p.centesimas, []);
+    porPuntos.get(p.centesimas).push(p.participanteId);
   }
   const ordenados = [...porPuntos.entries()].sort((a, b) => b[0] - a[0]);
   const grupos = [];
   let posicion = 1;
-  for (const [puntos, ids] of ordenados) {
+  for (const [centesimas, ids] of ordenados) {
     ids.sort();
-    grupos.push({ puntos, posicionDesde: posicion, posicionHasta: posicion + ids.length - 1, ids });
+    grupos.push({ centesimas, posicionDesde: posicion, posicionHasta: posicion + ids.length - 1, ids });
     posicion += ids.length;
   }
   return grupos;

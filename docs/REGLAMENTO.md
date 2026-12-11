@@ -46,7 +46,20 @@ Si el cálculo con los puntos no coincide, manda el histórico y la aplicación 
 - Criterio de desempate en la clasificación general: **pendiente de decidir**. Mientras no se decida, si hay empate en
   cabeza al final, la aplicación no asigna campeón y no permite cerrar la temporada.
 
-## 6. Pagos
+## 6. Puntos
+
+- Los puntos de cada jornada son los de Mister Fantasy. Se admiten decimales exactos (hasta 2) y valores negativos.
+- Hay empate en una jornada cuando dos o más participantes tienen exactamente los mismos puntos.
+
+## 7. Participantes
+
+- La plantilla es fija durante la temporada. Los cambios habituales se hacen al empezar una temporada nueva.
+- Excepcionalmente se puede desactivar a un participante. Se conservan sus puntos, penalizaciones y estadísticas.
+- No hay consecuencias deportivas ni económicas automáticas por abandono.
+- **Pendiente (D8):** regla para repartir las penalizaciones si falta un participante. Hasta que se apruebe, no se
+  publican jornadas nuevas mientras haya alguien desactivado.
+
+## 8. Pagos
 
 Los pagos se realizan al finalizar la temporada. La aplicación distingue:
 

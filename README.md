@@ -3,7 +3,7 @@
 Aplicación web de la liga **MISTER 158** de Mister Fantasy Mundo Deportivo (12 participantes, temporada 2026/27):
 clasificación deportiva y económica, histórico de jornadas, penalizaciones automáticas, estadísticas, pagos y temporadas.
 
-> Estado: **fase 1 (motor de reglas)**. Todavía no hay interfaz publicada ni base de datos. Ver [docs/ESTADO.md](docs/ESTADO.md).
+> Estado: **fase 2 (base de datos y seguridad)**. Todavía no hay interfaz publicada. Ver [docs/ESTADO.md](docs/ESTADO.md).
 
 ## Arquitectura
 
@@ -11,9 +11,9 @@ clasificación deportiva y económica, histórico de jornadas, penalizaciones au
 |---|---|
 | Frontend | HTML5, CSS y módulos ES nativos, sin bundler (`app/`) |
 | Lógica de negocio | `app/js/dominio/`: JavaScript puro, sin dependencias, importes en céntimos enteros |
-| Datos y autenticación | Supabase (PostgreSQL + RLS + Supabase Auth) — fase 2 |
+| Datos y autenticación | Supabase (PostgreSQL + RLS + Supabase Auth con MFA), proyecto `mister158` (eu-west-3, Free) |
 | Alojamiento | GitHub Pages, desplegado por GitHub Actions solo desde `main` — fase 4 |
-| Calidad | GitHub Actions: sintaxis + `node --test`; Playwright y pgTAP en fases posteriores |
+| Calidad | GitHub Actions: sintaxis + `node --test` + pila de Supabase con pgTAP; Playwright en la fase 4 |
 
 Coste objetivo: 0 €/mes.
 
@@ -21,10 +21,12 @@ Coste objetivo: 0 €/mes.
 
 ```
 app/js/dominio/        Motor de reglas (penalizaciones, clasificaciones, economía, cierre, previsión)
+app/js/datos/          Traducción motor <-> filas y RPC de Supabase
 tests/unit/            Pruebas del motor (node --test)
 tests/fixtures/        Datos reales verificados (histórico J1–J15)
-supabase/migrations/   Migraciones SQL (fase 2)
-scripts/               Utilidades de CI sin dependencias
+supabase/migrations/   Migraciones SQL (esquema, RLS, RPC, auditoría)
+supabase/tests/        Pruebas pgTAP de seguridad, integridad y compatibilidad
+scripts/               Utilidades de CI sin dependencias y PostgreSQL local para iterar
 docs/                  Especificación, reglamento, decisiones y estado
 ```
 
@@ -36,7 +38,10 @@ Requisitos: Node.js 22 o superior. No hay dependencias que instalar.
 npm test                # pruebas unitarias
 npm run test:cobertura  # pruebas con informe de cobertura
 npm run check           # sintaxis de todos los .js
+scripts/db-local/ejecutar.sh   # migraciones + pgTAP en un PostgreSQL 16 local (requiere postgresql-16-pgtap)
 ```
+
+La validación de referencia de la base de datos es la CI (`supabase db start` + `supabase test db`).
 
 Flujo: rama de trabajo → pull request → CI en verde → fusión en `main` (producción).
 

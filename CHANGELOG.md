@@ -4,6 +4,23 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido (fase 2)
+- Migración inicial de Supabase: `participantes`, `temporadas`, `temporada_participantes`, `tramos_penalizacion`,
+  `jornadas`, `puntuaciones`, `penalizaciones`, `pagos`; esquema `private` con `administradores`, `auditoria` y `notas_pago`.
+- RLS en todas las tablas: lectura pública; escritura solo con `private.es_admin()` (administrador + MFA `aal2`).
+- RPC `publicar_jornada`, `importar_jornada_historica`, `anadir_puntos_historicos`; vistas `v_economia` y `v_bote`.
+- Cierre de temporada con asignación de campeón por trigger; auditoría de todas las escrituras.
+- Desactivación de participantes (D6/D8) que bloquea la publicación de jornadas.
+- `app/js/datos/mapeo.js`: traducción entre el motor y Supabase.
+- Pruebas pgTAP (seguridad, integridad, compatibilidad) y job de CI con la CLI de Supabase.
+
+### Cambiado (fase 2)
+- D7: los puntos admiten decimales exactos (centésimas enteras en el motor; `numeric` con 2 decimales en la BD).
+- D5: la previsión separa penalizado real, bruto máximo teórico, previsión del campeón, neta para la cena y recaudado;
+  sin líder único la previsión del campeón es indeterminada.
+
+## Fases 0 y 1 (PR #1, 11/12/2026)
+
 ### Añadido
 - Fase 0: estructura del repositorio, documentación base (`README`, `AGENTS`, `CLAUDE`, `docs/`) y CI en GitHub Actions
   (sintaxis + pruebas unitarias con cobertura) para cada pull request y cada push a `main`.

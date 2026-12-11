@@ -84,9 +84,12 @@ test('ausencia de puntuaciones: no se calcula y no se rellenan ceros', () => {
   assert.throws(() => calc([]), DatosIncompletosError);
 });
 
-test('rechaza puntos no enteros, duplicados y participantes ajenos a la plantilla', () => {
-  assert.throws(() => calc(puntos12({ jaco: 10.5 })), TypeError);
-  assert.throws(() => calc(puntos12({ jaco: '10' })), TypeError);
+test('rechaza puntos con más de 2 decimales o no numéricos, duplicados y participantes ajenos', () => {
+  assert.throws(() => calc(puntos12({ jaco: 10.555 })), TypeError);
+  assert.throws(() => calc(puntos12({ jaco: 0.1 + 0.2 })), TypeError); // 0.30000000000000004 sin normalizar
+  assert.throws(() => calc(puntos12({ jaco: Number.NaN })), TypeError);
+  assert.throws(() => calc(puntos12({ jaco: 'diez' })), TypeError);
+  assert.throws(() => calc(puntos12({ jaco: true })), TypeError);
   assert.throws(() => calc([...puntos12(), { participanteId: 'jaco', puntos: 3 }]), RangeError);
   assert.throws(() => calc([...puntos12(), { participanteId: 'intruso', puntos: 3 }]), RangeError);
 });
@@ -110,4 +113,13 @@ test('propiedades con 2000 jornadas aleatorias: múltiplos de 0,05 €, total �
       if (puntosDe[a] > puntosDe[b]) assert.ok((pago[a] ?? 0) <= (pago[b] ?? 0));
     }
   }
+});
+
+test('D7: puntos decimales exactos; el empate se decide por igualdad exacta', () => {
+  // 10,5 y "10,50" son el mismo valor: empatan en la cola.
+  const r = calc(puntos12({ jaco: 10.5, becerra: '10,50' }));
+  assert.deepEqual(mapa(r.penalizaciones), { jaco: 450, becerra: 450, david: 300, mateo: 200 });
+  // 10,5 y 10,51 no empatan.
+  const r2 = calc(puntos12({ jaco: 10.5, becerra: 10.51 }));
+  assert.deepEqual(mapa(r2.penalizaciones), { jaco: 500, becerra: 400, david: 300, mateo: 200 });
 });

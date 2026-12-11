@@ -61,22 +61,34 @@ export function importarJornadaHistorica(datos, plantilla, regla = REGLA_2026_27
   return { ...base, estado: 'publicada', origen: ORIGEN.HISTORICO, penalizaciones };
 }
 
+export class ParticipanteDesactivadoError extends Error {
+  constructor(ids) {
+    super(`No se pueden publicar jornadas con participantes desactivados (${ids.join(', ')}): regla pendiente (D8)`);
+    this.name = 'ParticipanteDesactivadoError';
+    this.ids = ids;
+  }
+}
+
 /**
  * Publica una jornada a partir de los puntos (o la vuelve a publicar si ya lo estaba: edición).
  * Solo recalcula ESTA jornada. No admite jornadas de origen histórico.
+ * D8: si hay participantes desactivados en la temporada no se publica nada (no hay regla aplicable).
  * @param {Jornada} jornada
+ * @param {{ desactivados?: string[] }} [opciones]
  * @returns {Jornada}
  */
-export function publicarJornada(jornada, puntuaciones, plantilla, regla = REGLA_2026_27) {
+export function publicarJornada(jornada, puntuaciones, plantilla, regla = REGLA_2026_27, { desactivados = [] } = {}) {
+  if (desactivados.length > 0) throw new ParticipanteDesactivadoError(desactivados);
   if (jornada.origen === ORIGEN.HISTORICO) {
     throw new Error(`J${jornada.numero} es histórica: sus penalizaciones no se recalculan (D3). Usa anadirPuntosAJornadaHistorica.`);
   }
-  const r = calcularPenalizaciones(puntuaciones, plantilla, regla);
+  const validas = validarPuntuacionesCompletas(puntuaciones, plantilla);
+  const r = calcularPenalizaciones(validas, plantilla, regla);
   return {
     ...jornada,
     estado: 'publicada',
     origen: ORIGEN.CALCULADO,
-    puntuaciones: puntuaciones.map((p) => ({ ...p })),
+    puntuaciones: validas.map(({ participanteId, puntos }) => ({ participanteId, puntos })),
     penalizaciones: r.penalizaciones.map(({ participanteId, importeCent }) => ({ participanteId, importeCent })),
     reglaId: r.reglaId,
   };
@@ -105,7 +117,7 @@ export function anadirPuntosAJornadaHistorica(jornada, puntuaciones, plantilla, 
   const validas = validarPuntuacionesCompletas(puntuaciones, plantilla);
   const calculo = calcularPenalizaciones(validas, plantilla, regla);
   return {
-    jornada: { ...jornada, puntuaciones: validas },
+    jornada: { ...jornada, puntuaciones: validas.map(({ participanteId, puntos }) => ({ participanteId, puntos })) },
     discrepancias: compararPenalizaciones(jornada.penalizaciones, calculo.penalizaciones),
   };
 }
