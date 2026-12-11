@@ -1,0 +1,50 @@
+# MISTER 158
+
+Aplicación web de la liga **MISTER 158** de Mister Fantasy Mundo Deportivo (12 participantes, temporada 2026/27):
+clasificación deportiva y económica, histórico de jornadas, penalizaciones automáticas, estadísticas, pagos y temporadas.
+
+> Estado: **fase 1 (motor de reglas)**. Todavía no hay interfaz publicada ni base de datos. Ver [docs/ESTADO.md](docs/ESTADO.md).
+
+## Arquitectura
+
+| Pieza | Tecnología |
+|---|---|
+| Frontend | HTML5, CSS y módulos ES nativos, sin bundler (`app/`) |
+| Lógica de negocio | `app/js/dominio/`: JavaScript puro, sin dependencias, importes en céntimos enteros |
+| Datos y autenticación | Supabase (PostgreSQL + RLS + Supabase Auth) — fase 2 |
+| Alojamiento | GitHub Pages, desplegado por GitHub Actions solo desde `main` — fase 4 |
+| Calidad | GitHub Actions: sintaxis + `node --test`; Playwright y pgTAP en fases posteriores |
+
+Coste objetivo: 0 €/mes.
+
+## Estructura
+
+```
+app/js/dominio/        Motor de reglas (penalizaciones, clasificaciones, economía, cierre, previsión)
+tests/unit/            Pruebas del motor (node --test)
+tests/fixtures/        Datos reales verificados (histórico J1–J15)
+supabase/migrations/   Migraciones SQL (fase 2)
+scripts/               Utilidades de CI sin dependencias
+docs/                  Especificación, reglamento, decisiones y estado
+```
+
+## Desarrollo
+
+Requisitos: Node.js 22 o superior. No hay dependencias que instalar.
+
+```bash
+npm test                # pruebas unitarias
+npm run test:cobertura  # pruebas con informe de cobertura
+npm run check           # sintaxis de todos los .js
+```
+
+Flujo: rama de trabajo → pull request → CI en verde → fusión en `main` (producción).
+
+## Documentación
+
+- [Especificación](docs/ESPECIFICACION.md)
+- [Reglamento](docs/REGLAMENTO.md)
+- [Decisiones](docs/DECISIONES.md)
+- [Estado y siguientes pasos](docs/ESTADO.md)
+- [Registro de cambios](CHANGELOG.md)
+- Normas para agentes: [AGENTS.md](AGENTS.md) y [CLAUDE.md](CLAUDE.md)

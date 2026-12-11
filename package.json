@@ -1,0 +1,13 @@
+{
+  "name": "mister158",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplicación web de la liga MISTER 158 (Mister Fantasy Mundo Deportivo)",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:cobertura": "node --test --experimental-test-coverage --test-coverage-include=\"app/js/**\" \"tests/unit/**/*.test.js\"",
+    "check": "node scripts/comprobar-sintaxis.js"
+  }
+}
