@@ -7,14 +7,21 @@ Estados: **Aprobada** (por Mario), **Propuesta** (aplicada de forma reversible, 
 | D1 | 11/12/2026 | Redondeo de empates no exactos: hacia abajo a múltiplos de 0,05 €; el sobrante se pierde | Aprobada |
 | D2 | — | Criterio de desempate en la clasificación general | Pendiente |
 | D3 | 11/12/2026 | El histórico J1–J15 manda sobre el recálculo; se conserva tal cual | Aprobada |
-| D4 | 11/12/2026 | Pagos y deudas individuales visibles públicamente; notas de pago y auditoría solo para el administrador | Propuesta |
-| D5 | 11/12/2026 | Método de la previsión del bote | Propuesta |
-| D6 | 11/12/2026 | Plantilla fija por temporada; durante la temporada solo se edita el nombre visible | Propuesta |
-| D7 | 11/12/2026 | Puntos enteros con signo; empate = mismos puntos en la jornada | Propuesta |
+| D4 | 11/12/2026 | Importes individuales públicos; solo nombres o apodos; nada de correos, autenticación, notas, banca ni auditoría | Aprobada |
+| D5 | 11/12/2026 | Previsión del bote con cinco magnitudes separadas; exención indeterminada sin líder único | Aprobada con ajustes |
+| D6 | 11/12/2026 | Plantilla fija por temporada; desactivación excepcional sin borrar histórico ni consecuencias automáticas | Aprobada con ajustes |
+| D7 | 11/12/2026 | Puntos decimales exactos (hasta 2 decimales, con signo); empate por igualdad exacta | Aprobada con ajustes |
+| D8 | 11/12/2026 | Con un participante desactivado no se publican jornadas nuevas. Regla de fondo para abandonos | Medida aprobada; regla pendiente |
 | A1 | 11/12/2026 | Arquitectura del plan técnico (ES modules sin bundler, Pages vía Actions, Supabase Free) | Aprobada |
 | A2 | 11/12/2026 | Motor de reglas puro en `app/js/dominio/` con `node --test`, sin dependencias | Aplicada |
 | A3 | 11/12/2026 | Penalizaciones guardadas como instantánea al publicar cada jornada | Aplicada |
 | A4 | 11/12/2026 | Acciones de GitHub fijadas por versión mayor (`@v5`), no por SHA | Aplicada |
+| A5 | 11/12/2026 | Clasificaciones y estadísticas solo en el motor JS; en SQL solo vistas económicas | Aplicada |
+| A6 | 11/12/2026 | Penalizaciones calculadas por el motor JS y validadas por la BD (plantilla completa, máximo por jornada) | Aplicada |
+| A7 | 11/12/2026 | Puntos como `numeric` con CHECK de 2 decimales en vez de `numeric(10,2)` | Aplicada |
+| A8 | 11/12/2026 | Campeón asignado por trigger de la BD al cerrar; nunca por el cliente | Aplicada |
+| A9 | 11/12/2026 | CLI de Supabase en CI vía `npx supabase@3.6.0` (versión exacta) | Aplicada |
+| A10 | 11/12/2026 | Proyecto Supabase `mister158` en eu-west-3 (París), plan Free, separado de NTL | Aplicada |
 
 ## Detalle
 
@@ -32,11 +39,31 @@ Propuesta del plan: que el administrador fije el campeón a mano con un motivo r
 Las jornadas importadas tienen `origen = historico`; `publicarJornada` las rechaza. Al añadir sus puntos se conservan las
 penalizaciones y se devuelven las discrepancias con la regla actual para mostrarlas como aviso.
 
-### D5 — Previsión del bote
-- Bote bruto máximo = penalizado + 14 € × jornadas restantes (ignora pérdidas por redondeo: es un máximo).
-- Exención prevista del líder = su penalizado + su media por jornada jugada × jornadas restantes (redondeo a la baja al céntimo).
-- Bote previsto = bruto máximo − exención prevista. Sin líder único (sin puntos o empate en cabeza) no se descuenta a nadie.
-Se muestra siempre rotulado como previsión.
+### D4 — Datos públicos (aprobada)
+Lectura pública de `participantes` (id, nombre, iniciales), plantillas, jornadas, puntos, penalizaciones, pagos y las
+vistas `v_economia`/`v_bote`. En el esquema `private` (no expuesto por la API): administradores, auditoría y notas de
+pago. Ninguna tabla pública guarda correos ni datos de autenticación.
+
+### D5 — Previsión del bote (aprobada con ajustes)
+Se muestran por separado:
+1. Penalizaciones acumuladas reales.
+2. Bote bruto máximo teórico = acumulado + 14 € × jornadas restantes. Es un máximo: el redondeo de empates puede reducirlo.
+3. Previsión de penalizaciones del campeón = acumulado del líder + su media por jornada jugada × jornadas restantes
+   (céntimos redondeados a la baja). **Indeterminada** (`null`) si no hay líder único (sin puntos o empate en cabeza).
+4. Previsión neta para la cena = 2 − 3; indeterminada si 3 lo es.
+5. Dinero efectivamente recaudado.
+Las previsiones se rotulan siempre como tales. Implementado en `app/js/dominio/prevision.js`.
+
+### D6 / D8 — Plantilla y desactivación
+`temporada_participantes.activo` (+ `desactivado_en`, `motivo_baja`). Nadie se elimina de una plantilla. Desactivar no
+borra ni recalcula nada y queda en `private.auditoria`. Mientras haya un desactivado, `publicar_jornada` y el motor
+(`ParticipanteDesactivadoError`) rechazan publicar jornadas nuevas; la consulta sigue disponible. Falta decidir la regla
+de fondo (cómo se reparten las penalizaciones con menos participantes): **pendiente**, como D2.
+
+### D7 — Puntos (aprobada con ajustes)
+Motor: los puntos se normalizan a centésimas enteras (`puntosACentesimas`) desde número o texto; se rechazan valores con
+más de 2 decimales o no exactos (p. ej. `0.1 + 0.2`). Las sumas y comparaciones se hacen en centésimas. `formatearPuntos`
+no muestra decimales innecesarios (12 / 12,5 / 12,25). Base de datos: ver A7.
 
 ### A3 — Instantánea de penalizaciones
 Se guardan las penalizaciones calculadas al publicar, junto con el identificador de la regla. Editar una jornada
@@ -46,3 +73,23 @@ recalcula solo esa jornada. Así el histórico no cambia si cambia la regla y se
 El agente no puede consultar los SHA de repositorios ajenos desde su entorno. Se usan etiquetas de versión mayor de
 acciones oficiales de GitHub (`actions/checkout`, `actions/setup-node`) con `permissions: contents: read` y
 `persist-credentials: false`. Revisar si se añaden acciones de terceros: esas sí deben fijarse por SHA.
+
+### A5 — Dónde vive cada cálculo
+El plan proponía vistas SQL de clasificación. Se descartan para no duplicar reglas (empates, posiciones, cambios) en dos
+lenguajes. La base de datos expone hechos y totales económicos; el motor JS calcula clasificaciones, previsiones y
+estadísticas. La prueba `03_compatibilidad` garantiza que ambos coinciden en los importes.
+
+### A6 — Penalizaciones al publicar
+El administrador ve la vista previa del motor y publica. `publicar_jornada` exige los puntos de toda la plantilla, que
+cada participante sea de esa temporada (FK) y que la suma no supere los tramos. No recalcula en SQL la regla de empates.
+Riesgo aceptado: un cliente modificado por el propio administrador podría enviar un reparto incorrecto dentro del máximo;
+queda auditado.
+
+### A7 — Tipo de los puntos
+`numeric(10,2)` redondea en silencio (1,555 → 1,56). Se usa `numeric` con
+`CHECK (puntos = round(puntos, 2) AND abs(puntos) < 100000000)`, mismo rango y precisión, pero rechaza el dato en lugar
+de alterarlo. El RPC envía los puntos como texto decimal para que JSON no introduzca errores de coma flotante.
+
+### A8 — Cierre de temporada
+`UPDATE temporadas SET estado = 'cerrada'` dispara la validación: todas las jornadas publicadas, puntos completos y
+líder único. El trigger asigna `campeon_id`; no se puede fijar a mano. Reabrir solo es posible sin pagos registrados.

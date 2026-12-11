@@ -17,6 +17,7 @@ futuras temporadas.
 - 12 participantes: Mario, Tato, Rober, Pablo, Pepe, Pedro, Adri, Alex, Mateo, David, Becerra, Jaco.
 - 38 jornadas; 15 disputadas a 11/12/2026.
 - Penalizaciones J1–J15 conocidas (total 209,95 €). Puntuaciones J1–J15 **desconocidas**: no se inventan ni se rellenan con ceros.
+- Puntos: decimales exactos con hasta 2 decimales y signo (D7). En pantalla, sin decimales innecesarios.
 
 ## 3. Apartados
 
@@ -36,7 +37,8 @@ rachas sin penalizaciones.
 comparador entre dos participantes.
 
 **Economía:** penalizaciones acumuladas; previsión del bote descontando al líder; registro de pagos al final; exención
-automática del campeón.
+automática del campeón. Se distinguen penalizado real, bote bruto máximo teórico, previsión de penalizaciones del campeón
+(indeterminada sin líder único), previsión neta para la cena y dinero recaudado (D5).
 
 **Administración:** acceso protegido; introducción de puntos por jornada; edición de jornadas anteriores; gestión de
 participantes y temporadas; exportación de datos.
@@ -58,6 +60,9 @@ deportiva y moderna alojada en el repositorio; gráficos interactivos y legibles
 - RLS en todas las tablas expuestas; escritura solo para el administrador autorizado (no cualquier autenticado).
 - Sin claves privadas ni `service_role` en el frontend; sin contraseñas en `localStorage`; sin credenciales en el chat.
 - Datos administrativos sensibles separados de los públicos (esquema `private`).
+- Públicos solo nombres visibles o apodos e importes (D4). Nunca correos, datos de autenticación, notas privadas, datos
+  bancarios ni auditoría.
+- Operaciones administrativas: administrador registrado en `private.administradores` **y** sesión con MFA (`aal2`).
 - No se modifica ni se reutiliza NTL ni su base de datos.
 
 ## 8. Fuera de alcance inicial
