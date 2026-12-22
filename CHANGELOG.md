@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Datos
+- J16 (15/12/2026) y J17 (22/12/2026) publicadas en `mister158` con el procedimiento semanal; bote 237,95 €.
+
 ### Cambiado (ficha de participante)
 - Tarjeta «Puntos»: puntuación máxima (con todas las jornadas en que se logró) y media, solo de jornadas finalizadas
   (D13: las parciales no cuentan). Motor: `resumenPuntos`.
